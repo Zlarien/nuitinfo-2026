@@ -20,7 +20,7 @@ Entrée : `$ARGUMENTS`
    - les 3 fonctionnalités de la démo ;
    - comment chaque défi s'intègre au même site, et lequel abandonner s'il ne s'intègre pas.
    Attends son choix. C'est le seul arrêt.
-3. Remplis `SUJET.md`.
+3. Nettoie l'essai de la veille : supprime les dossiers `src/features/essai*` et ferme les issues `zone:essai` encore ouvertes. Puis remplis `SUJET.md`.
 4. Remplis `CONTRACT.md` : une page et un dossier `src/features/<zone>/` par zone, types partagés, données, jetons de design, composants communs. Une zone par pilote, découpée pour que deux zones ne touchent jamais le même fichier.
 5. Mets à jour le tableau « Équipe et zones » de `CLAUDE.md` : login, rôle, zone.
 6. Crée un label par zone : `gh label create "zone:<nom>" --color 0e8a16 --force`. Ajoute `zone:rendus` pour les personnes sans Claude Code.

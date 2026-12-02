@@ -12,6 +12,7 @@ Lance `/prime`. Ne code rien avant.
 |---|---|---|
 | Zlarien | Intégrateur | Fichiers partagés, plus sa zone |
 | à remplir au kickoff | Pilote | `src/features/<zone>/` |
+| Tout le monde, avant le kickoff | Essai | `src/features/essai-<ton-login>/`, issues `zone:essai` |
 
 Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`.
 

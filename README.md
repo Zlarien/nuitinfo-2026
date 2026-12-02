@@ -8,7 +8,8 @@ Ce dépôt sert à deux choses : le site que l'on rend, et la coordination entre
 2. `gh auth login`, puis accepter l'invitation au dépôt.
 3. `gh repo clone Zlarien/nuitinfo-2026`, puis `cd nuitinfo-2026` et `npm install`.
 4. `npm run dev` : la page d'accueil doit s'afficher.
-5. Lancer `claude` dans le dossier, puis taper `/prime`. Si l'agent dit qu'il ne te trouve pas dans le tableau, donne ton login GitHub à l'intégrateur.
+5. Lancer `claude` dans le dossier, puis taper `/prime`.
+6. Essai obligatoire : `/claim` (ton agent prend une issue « Essai »), il crée ta page, puis `/ship`. Si ta page apparaît dans le menu du site en ligne, tu es prêt.
 
 ## Les 5 commandes
 
