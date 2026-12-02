@@ -11,6 +11,7 @@ Lance `/prime`. Ne code rien avant.
 | Login GitHub | Rôle | Zone (seuls dossiers que tu modifies) |
 |---|---|---|
 | Zlarien | Intégrateur | Fichiers partagés, plus sa zone |
+| sami-hammouche | Pilote | Zone attribuée au kickoff |
 | à remplir au kickoff | Pilote | `src/features/<zone>/` |
 | Tout le monde, avant le kickoff | Essai | `src/features/essai-<ton-login>/`, issues `zone:essai` |
 
