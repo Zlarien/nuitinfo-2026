@@ -10,13 +10,23 @@ Rempli par `/kickoff` à 16h39. Tous les agents visent cette cible.
 
 À remplir : « X aide Y à faire Z ».
 
-## Les 3 fonctionnalités de la démo
+## Parcours du juré
+
+Le juré visite le site vendredi matin, seul, sans nous. À remplir : ce qu'il voit et fait pendant ses 2 premières minutes, étape par étape, de la page d'accueil au moment fort.
+
+## Le moment fort
+
+À remplir : la seule chose dont il doit se souvenir. On la polit avant tout le reste.
+
+## Les 3 fonctionnalités indispensables
 
 1. À remplir
 2. À remplir
 3. À remplir
 
-Tout le reste est secondaire et saute en premier si le temps manque.
+## Optionnel
+
+À remplir. Tout ce qui est ici saute en premier si le temps manque.
 
 ## Défis choisis (5 au maximum)
 

@@ -18,7 +18,8 @@ git status --short || true
 
 1. Si la branche est `main`, arrête-toi : il faut d'abord `/claim`. Le numéro d'issue N est le préfixe du nom de la branche.
 2. Vérifie que chaque fichier modifié est dans ta zone (tableau de `CLAUDE.md`). Un fichier hors zone ne part pas : annule ce changement et demande-le par `/radio`.
-3. Preuve : `npm run build` doit passer, et tu dois avoir vu la page tourner. Si le build échoue, corrige, ne livre pas.
+3. Preuve : `npm run lint` et `npm run build` doivent passer, et tu dois avoir vu la page tourner (outil de navigateur si tu en as un, sinon ton humain la regarde). Si l'un échoue, corrige, ne livre pas.
+   Relecture : lance un sous-agent neuf sur `git diff origin/main` avec cette consigne : « cherche les bugs, les fichiers hors zone, les écarts à CONTRACT.md, le texte de remplissage et les fautes de français ; réponds par une liste courte ». Corrige ce qui est grave, laisse le reste.
 4. Commit : `git add -A`, puis `git commit -m "résumé court (#N)"`.
 5. Mets-toi à jour : `git fetch origin`, puis `git rebase origin/main`. Conflit dans ta zone : résous-le et relance le build. Conflit dans un fichier partagé : `git rebase --abort`, message `/radio` à l'intégrateur, et arrête-toi.
 6. Pousse : `git push -u origin HEAD`.

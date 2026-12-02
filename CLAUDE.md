@@ -42,6 +42,11 @@ Crée `src/features/<zone>/index.tsx` avec un composant en `export default` et `
 - Utilisable sur mobile.
 - Textes en français, accents corrects, ton humain.
 
+- Le juré visite seul, sans nous : chaque page s'explique d'elle-même, et rien ne demande de compte ni d'installation.
+- Un moment fort bien fini vaut mieux que quatre fonctionnalités moyennes.
+- Pas de site vitrine : une mécanique de jeu simple, de l'humour, une mascotte. Mais les fonctions de base marchent avant le décor.
+- Un défi se gagne en répondant à sa consigne à la lettre, avec des preuves chiffrées dans `rendus/`.
+
 ## Quotas
 
-Modèle Sonnet pour le code courant. Le modèle le plus fort seulement pour débloquer un problème dur.
+Modèle Sonnet pour le code courant. Le modèle le plus fort seulement pour débloquer un problème dur. Deux sessions au maximum par pilote : une qui code, une qui cherche ou relit.
