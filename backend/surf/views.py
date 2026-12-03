@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import ml
 from .models import PHOTO_KINDS, SPORTS, Photo, Session
+from .services import fetch_and_score_spot
 
 EDITABLE = ["pseudo", "sport", "spot", "city", "lat", "lon", "swimmers", "practitioners",
             "boats_fishing", "boats_leisure", "boats_sail", "products", "symptoms", "notes"]
@@ -131,3 +132,5 @@ def export_csv(request):
 
 @csrf_exempt
 @require_http_methods(["GET"])
+def surf_score(request):
+    return JsonResponse( fetch_and_score_spot(request.GET, days=1), safe=False)
