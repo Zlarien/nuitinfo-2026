@@ -129,7 +129,7 @@ export default function Mascotte() {
       <button
         type="button"
         onClick={() => setMode('bavard')}
-        className={`fixed right-2 bottom-2 z-40 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ocean shadow ring-1 ring-abysse/20 hover:bg-ecume ${FOCUS}`}
+        className={`fixed right-3 bottom-[4.6rem] z-40 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ocean shadow ring-1 ring-abysse/20 hover:bg-ecume ${FOCUS}`}
       >
         Rappeler Bernard
       </button>
@@ -140,7 +140,7 @@ export default function Mascotte() {
   const bord = bulle?.type === 'erreur' ? 'ring-alerte' : bulle?.type === 'succes' ? 'ring-algue' : 'ring-ocean'
 
   return (
-    <div className="pointer-events-none fixed right-2 bottom-2 z-40 flex flex-col items-end gap-2 sm:right-4 sm:bottom-4">
+    <div className="pointer-events-none fixed right-3 bottom-[4.6rem] z-40 flex flex-col items-end gap-2 sm:right-4">
       <style>{'@keyframes bernard-balance{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}'}</style>
       <div role="status" aria-live="polite" className="sr-only">
         {bulle?.texte}

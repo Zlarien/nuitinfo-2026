@@ -1,18 +1,17 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, type Sport } from '../../ui/api'
+import { calculerVerdict, direction, f, useMeteo, type Creneau, type Niveau } from '../../ui/meteo'
+import Ocean from '../../ui/Ocean'
 import { prefs, SPORT_LABELS } from '../../ui/prefs'
 import { SPOTS } from '../../ui/spots'
+import AlerteSante from '../conditions/AlerteSante'
 
-export const meta = { path: '/', label: 'Accueil', order: 0 }
-
-const SPORT_HINTS: Record<Sport, string> = {
-  surf: 'La houle compte le plus',
-  kite: 'Le vent compte le plus',
-  windsurf: 'Le vent compte le plus',
-}
+export const meta = { path: '/', label: 'Spot', order: 0 }
 
 const SYMPTOMES = ['Otite', 'Gastro', 'Irritation de la peau', 'Yeux irrités', 'Autre']
+const BADGE: Record<Niveau, string> = { ok: 'badge-ok', moyen: 'badge-warn', non: 'badge-danger' }
+const MOT: Record<Niveau, string> = { ok: 'Bon', moyen: 'Moyen', non: 'Non' }
 
 function lire<T>(cle: string, defaut: T): T {
   try {
@@ -56,19 +55,18 @@ function CarteSymptomes({ cible, onFini }: { cible: { id: number; fin: string };
   }
 
   return (
-    <section className="card animate-apparait space-y-3" aria-labelledby="symptomes-titre">
-      <h2 id="symptomes-titre" className="text-xl font-bold">Ta session du {jour} : tout va bien ?</h2>
-      <p>Réponse anonyme : elle aide Surfrider à relier baignade et maladies. Tu peux cocher plusieurs réponses.</p>
+    <section className="card animate-apparait space-y-4" aria-labelledby="symptomes-titre">
+      <div>
+        <h2 id="symptomes-titre" className="sous-titre">Ta session de {jour} : tout va bien ?</h2>
+        <p className="mt-1 text-abysse/80">Réponse anonyme. Elle aide Surfrider à relier baignade et maladies.</p>
+      </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-primary" disabled={envoi} onClick={() => envoyer([])}>
-          Rien à signaler
-        </button>
         {SYMPTOMES.map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={choix.includes(s)}
-            className={`btn !min-h-12 ${choix.includes(s) ? 'btn-primary' : 'btn-secondary'}`}
+            className="puce !shadow-none not-aria-pressed:!bg-ecume"
             onClick={() => setChoix(choix.includes(s) ? choix.filter((x) => x !== s) : [...choix, s])}
           >
             {s}
@@ -82,8 +80,42 @@ function CarteSymptomes({ cible, onFini }: { cible: { id: number; fin: string };
         <button type="button" className="btn btn-primary w-full" disabled={envoi} onClick={() => envoyer(choix)}>
           {erreur ? 'Réessayer' : 'Envoyer'}
         </button>
-      ) : null}
+      ) : (
+        <button type="button" className="btn btn-secondary w-full" disabled={envoi} onClick={() => envoyer([])}>
+          Rien à signaler
+        </button>
+      )}
     </section>
+  )
+}
+
+function Mesure({ nom, valeur, detail }: { nom: string; valeur: string; detail?: string }) {
+  return (
+    <div className="verre-sombre min-w-0 flex-1 rounded-2xl px-3 py-2">
+      <p className="text-xs font-semibold text-white/85">{nom}</p>
+      <p className="font-display text-xl leading-tight font-black tabular-nums">{valeur}</p>
+      {detail ? <p className="truncate text-xs text-white/85">{detail}</p> : null}
+    </div>
+  )
+}
+
+/** Une heure de prévision : ce qui compte pour le sport choisi, et un mot de verdict. */
+function Heure({ c, sport }: { c: Creneau; sport: Sport }) {
+  const v = calculerVerdict(sport, c)
+  const surf = sport === 'surf'
+  return (
+    <li className="card flex w-28 shrink-0 snap-start flex-col items-center gap-1 !p-3 text-center">
+      <span className="text-sm font-semibold text-abysse/75">{c.heure.slice(11, 13)} h</span>
+      <span className="font-display text-xl font-black tabular-nums">
+        {surf ? (c.houle === null ? 'n/a' : `${f(c.houle)} m`) : c.vent === null ? 'n/a' : `${f(c.vent, 0)} nds`}
+      </span>
+      <span className="text-xs text-abysse/75">
+        {surf
+          ? c.periode === null ? 'période n/a' : `toutes les ${f(c.periode, 0)} s`
+          : c.rafales === null ? direction(c.dir) : `raf. ${f(c.rafales, 0)} ${direction(c.dir)}`}
+      </span>
+      <span className={`${BADGE[v.niveau]} mt-1 !px-2.5 !py-0.5 !text-xs`}>{MOT[v.niveau]}</span>
+    </li>
   )
 }
 
@@ -91,67 +123,150 @@ export default function Accueil() {
   const [params] = useSearchParams()
   const [cible, setCible] = useState(() => sessionASuivre(params.get('symptomes') === '1'))
   const [sport, setSport] = useState<Sport>(prefs.sport)
-  const [spot, setSpot] = useState(() => prefs.spot().id)
+  const [spotId, setSpotId] = useState(() => prefs.spot().id)
   const [pseudo, setPseudo] = useState(() => (prefs.pseudo() === 'anonyme' ? '' : prefs.pseudo()))
+  const [essai, setEssai] = useState(0)
 
-  const chooseSport = (s: Sport) => {
-    setSport(s)
-    prefs.setSport(s)
-  }
+  const spot = SPOTS.find((s) => s.id === spotId) ?? SPOTS[0]
+  const { data, erreur } = useMeteo(spot.lat, spot.lon, essai)
+  const m = data?.maintenant
+  const v = m ? calculerVerdict(sport, m) : null
+  // Paramètres de démonstration : ?pluie=1 force l'alerte santé, ?heure=14 fixe l'heure du ciel.
+  const forcePluie = params.get('pluie') === '1'
+  const heure = params.get('heure') === null ? undefined : Number(params.get('heure')) || 0
+
+  const houle = (
+    <Mesure
+      key="h"
+      nom="Houle"
+      valeur={m?.houle == null ? '…' : `${f(m.houle)} m`}
+      detail={m?.periode == null ? undefined : `toutes les ${f(m.periode, 0)} s`}
+    />
+  )
+  const vent = (
+    <Mesure
+      key="v"
+      nom="Vent"
+      valeur={m?.vent == null ? '…' : `${f(m.vent, 0)} nds`}
+      detail={m ? `${direction(m.dir)}${m.rafales === null ? '' : `, rafales ${f(m.rafales, 0)}`}` : undefined}
+    />
+  )
+  const eau = (
+    <Mesure
+      key="e"
+      nom={data && data.eau === null ? 'Air' : 'Eau'}
+      valeur={data ? `${f(data.eau ?? data.air, 0)} °C` : '…'}
+      detail={data && data.eau !== null && data.air !== null ? `air ${f(data.air, 0)} °C` : undefined}
+    />
+  )
 
   return (
     <div className="space-y-6">
-      <section>
-        <h1 className="text-3xl font-black leading-tight sm:text-4xl">Tu vas à l'eau ?</h1>
-        <p className="mt-2 text-lg">
-          Écume te dit si ça vaut le coup, prend une photo de la plage avant et après ta session, et transmet tout à
-          Surfrider pour surveiller la qualité de l'eau toute l'année. Deux taps, pas de formulaire.
+      <section
+        aria-labelledby="spot-titre"
+        className="relative -mx-5 -mt-5 flex h-[61.8svh] max-h-[36rem] min-h-[27rem] flex-col justify-end overflow-hidden rounded-b-[2.25rem] bg-linear-to-b from-[#2473d9] from-0% via-[#bde0f7] via-38% to-abysse to-75% text-white sm:mx-0 sm:mt-0 sm:rounded-[2.25rem]"
+      >
+        <Ocean
+          houle={m?.houle ?? null}
+          periode={m?.periode ?? null}
+          vent={m?.vent ?? null}
+          heure={heure}
+          className="absolute inset-0 h-full w-full"
+        />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-abysse/90 via-abysse/45 to-transparent" />
+        <p className="verre-sombre absolute top-4 left-4 rounded-full px-3.5 py-1 font-display text-lg font-black tracking-tight">
+          écume
         </p>
+
+        <div className="relative space-y-3 p-5">
+          <div>
+            <h1 id="spot-titre" className="titre">{spot.name}</h1>
+            <p className="font-semibold text-white/90">
+              {spot.city}, pour le {SPORT_LABELS[sport].toLowerCase()}
+            </p>
+          </div>
+          <div aria-live="polite" className="min-h-14">
+            {v ? (
+              <p key={`${spot.id}-${sport}`} className="animate-apparait text-lg leading-snug font-semibold">
+                <span className={`${BADGE[v.niveau]} mr-2 align-middle`}>{v.badge}</span>
+                {v.phrase}
+              </p>
+            ) : erreur ? (
+              <div role="alert" className="flex flex-wrap items-center gap-3">
+                <p className="font-semibold">La météo ne répond pas. Vérifie ta connexion.</p>
+                <button type="button" className="btn btn-verre !min-h-11" onClick={() => setEssai((n) => n + 1)}>
+                  Réessayer
+                </button>
+              </div>
+            ) : (
+              <p role="status" className="text-lg font-semibold text-white/90">Je regarde l'océan…</p>
+            )}
+          </div>
+          <div className="flex gap-2">{sport === 'surf' ? [houle, vent, eau] : [vent, houle, eau]}</div>
+        </div>
       </section>
+
+      {data ? <AlerteSante mm={data.pluie48} force={forcePluie} /> : null}
 
       {cible ? <CarteSymptomes cible={cible} onFini={() => setCible(null)} /> : null}
 
-      <section className="card space-y-3" aria-labelledby="sport-titre">
-        <h2 id="sport-titre" className="text-xl font-bold">1. Ton sport</h2>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="sport-titre">
+      <section className="space-y-2 text-center">
+        <Link to="/session" viewTransition className="btn btn-primary !min-h-15 w-full !text-xl">
+          Je me mets à l'eau
+        </Link>
+        <p className="text-abysse/80">Une photo de la plage avant, une après. Surfrider s'occupe du reste.</p>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="choix-titre">
+        <h2 id="choix-titre" className="sous-titre">Ton sport, ton spot</h2>
+        <div role="group" aria-label="Ton sport" className="flex rounded-full bg-abysse/6 p-1">
           {(Object.keys(SPORT_LABELS) as Sport[]).map((s) => (
             <button
               key={s}
               type="button"
-              role="radio"
-              aria-checked={sport === s}
-              onClick={() => chooseSport(s)}
-              className={`btn ${sport === s ? 'btn-primary' : 'btn-secondary'}`}
+              aria-pressed={sport === s}
+              onClick={() => {
+                setSport(s)
+                prefs.setSport(s)
+              }}
+              className="min-h-11 flex-1 cursor-pointer rounded-full font-semibold text-abysse/75 transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97] aria-pressed:bg-white aria-pressed:text-abysse aria-pressed:shadow-carte"
             >
               {SPORT_LABELS[s]}
             </button>
           ))}
         </div>
-        <p className="text-abysse/80">{SPORT_HINTS[sport]}.</p>
+        <div role="group" aria-label="Ton spot" className="rangee">
+          {SPOTS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={spot.id === s.id}
+              onClick={() => {
+                setSpotId(s.id)
+                prefs.setSpot(s.id)
+              }}
+              className="puce snap-start"
+            >
+              {s.name}
+            </button>
+          ))}
+        </div>
       </section>
 
-      <section className="card space-y-3">
-        <h2 className="text-xl font-bold">
-          <label htmlFor="spot">2. Ton spot</label>
-        </h2>
-        <select
-          id="spot"
-          value={spot}
-          onChange={(e) => {
-            setSpot(e.target.value)
-            prefs.setSpot(e.target.value)
-          }}
-          className="min-h-12 w-full rounded-2xl border-2 border-ocean bg-white px-4 text-lg"
-        >
-          {SPOTS.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}, {s.city}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="pseudo" className="block font-semibold">
-          Ton pseudo <span className="font-normal text-abysse/70">(facultatif, pas de compte)</span>
-        </label>
+      {data && data.prochains.length ? (
+        <section className="space-y-3" aria-labelledby="heures-titre">
+          <h2 id="heures-titre" className="sous-titre">Les prochaines heures</h2>
+          <ul className="rangee">
+            {data.prochains.map((c) => (
+              <Heure key={c.heure} c={c} sport={sport} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="card space-y-2">
+        <label htmlFor="pseudo" className="sous-titre block">Ton nom de waterman</label>
+        <p className="text-abysse/80">Facultatif, et sans compte. Il signe tes sessions pour Surfrider.</p>
         <input
           id="pseudo"
           value={pseudo}
@@ -162,18 +277,20 @@ export default function Accueil() {
             prefs.setPseudo(e.target.value)
           }}
           placeholder="anonyme"
-          className="min-h-12 w-full rounded-2xl border-2 border-ocean/40 bg-white px-4 text-lg"
+          className="min-h-13 w-full rounded-full bg-ecume px-5 text-[1.0625rem] placeholder:text-abysse/60"
         />
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Link to="/conditions" className="btn btn-secondary">
-          Voir les conditions
-        </Link>
-        <Link to="/session" className="btn btn-primary">
-          Je me mets à l'eau
-        </Link>
-      </section>
+      <details className="text-sm text-abysse/80">
+        <summary className="cursor-pointer font-semibold">La mer en haut de page est calculée en direct</summary>
+        <p className="mt-2">
+          Ce n'est pas une vidéo : dix trains de vagues se superposent, réglés sur la houle et le vent réels du spot
+          (prévisions Open-Meteo). La longueur d'onde vient de la période par g·T²/2π, chaque train est 1,618 fois plus
+          court que le précédent (le nombre d'or, pour que le motif ne se répète jamais) et l'horizon est posé à la
+          section d'or du cadre. Zéro bibliothèque 3D. Ces prévisions ne disent rien de la qualité de l'eau : fie-toi
+          aussi à ton œil et aux panneaux de la plage.
+        </p>
+      </details>
     </div>
   )
 }

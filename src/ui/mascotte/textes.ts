@@ -1,7 +1,7 @@
 // Tout ce que dit Bernard. Tutoiement, humour léger, faits vérifiables, jamais de leçon de morale.
 export const CONSEILS_PAGE: Record<string, string> = {
-  '/': "Salut, moi c'est Bernard. Choisis ton sport et ton spot, je me charge du reste. Mon bouchon, lui, est déjà choisi.",
-  '/conditions': "Regarde l'alerte pluie 48 h : après un orage, l'eau est moins claire qu'elle n'en a l'air.",
+  '/': "Salut, moi c'est Bernard. La mer là-haut bouge comme la vraie houle de ton spot. Mon bouchon, lui, ne bouge plus.",
+  '/musee': "Bienvenue dans mon musée. Ma coquille est la pièce numéro deux. Je n'ai pas trouvé mieux sur le marché.",
   '/session': "Photo de la plage avant d'aller à l'eau : c'est elle qui sert de référence.",
   '/figures': "Une figure « faisable » dépend du vent et de la houle du jour. Vise celle qui te laisse rentrer entier.",
   '/surfrider': "Ces chiffres partent chez Surfrider : chaque session compte pour suivre la qualité de l'eau.",

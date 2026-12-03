@@ -68,8 +68,19 @@ Selon le sport : surf, la houle d'abord ; kite et windsurf, le vent d'abord.
 
 ## Jetons de design
 
-À fixer par l'intégrateur dans `src/index.css`. Ambiance océan, lisible en plein soleil : fort contraste, gros boutons (48 px minimum), utilisable d'une main.
+Direction : appli de plage pour jeunes, style iOS. Simple, une action principale par écran, lisible en plein soleil. Tout est dans `src/index.css`.
+
+- **Couleurs** (classes Tailwind `bg-…`, `text-…`) : `abysse` (texte, surfaces sombres), `ocean` (seule couleur d'action), `vague` (accent, focus), `lagon` (lueur décorative, jamais de texte), `ecume` (fond de page), `sable`, `algue` (bon), `corail` (attention), `alerte` (danger).
+- **Titres** : un seul `h1` par page avec la classe `titre` ; les `h2` avec `sous-titre`. Pas de libellé tout en majuscules, pas de surtitre au-dessus des titres.
+- **Boutons** : `btn` + `btn-primary` (une seule action principale par écran), `btn-secondary` (teinté), `btn-sombre`, `btn-verre` (sur photo ou fond sombre). Ce sont des pilules de 52 px, avec retour à l'appui déjà inclus.
+- **Choix** : `puce` avec `aria-pressed`, `aria-checked` ou `aria-selected` (l'état actif est stylé tout seul). Jamais de `<select>` pour moins de 6 choix.
+- **Surfaces** : `card` (blanche, rayon 28 px, ombre douce, sans bordure) ; `verre` et `verre-sombre` (translucides, pour ce qui flotte au-dessus d'une photo ou du contenu). Ne mets pas tout dans des cartes : du texte posé sur le fond, c'est très bien.
+- **Rangée défilante** : `rangee` (défile à l'horizontale, bord à bord).
+- **Mise en page** : la page est une colonne de `max-w-xl`, marges de 20 px (`px-5`) fournies par `App.tsx`. Bord à bord = `-mx-5`. Espacement vertical entre blocs : `space-y-6`. Une barre d'onglets flottante occupe le bas de l'écran (App s'en charge, avec la marge qu'il faut).
+- **Nombre d'or** : `text-or-1` (1,618 rem) et `text-or-2` (2,618 rem) pour les grands chiffres, `aspect-or` pour les cadres.
+- **Motion** : seulement en réponse à une action. `animate-apparait` (un résultat arrive), `animate-materialise` (une surface en verre arrive), `animate-scan`, `animate-balayage`. Toute boucle infinie porte `motion-reduce:animate-none`.
+- **Texte** : français, tutoiement, phrases courtes, pas de jargon, zéro tiret cadratin, pas de « → » dans les boutons, pas de points médians pour séparer des infos.
 
 ## Composants communs
 
-`src/ui/` : `api.ts`, `spots.ts`. Une zone n'écrit pas sa propre version.
+`src/ui/` : `api.ts` (API, avec mode démo automatique si elle est injoignable), `spots.ts`, `prefs.ts` (sport, spot, pseudo), `meteo.ts` (`useMeteo`, `calculerVerdict`), `mascotte/` (`crier()` pour faire parler Bernard). Une zone n'écrit pas sa propre version.

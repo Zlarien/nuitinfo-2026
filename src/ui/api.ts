@@ -1,6 +1,8 @@
 // Client unique de l'API Django. Toutes les zones passent par ici (voir CONTRACT.md).
 // En dev : vide, le proxy Vite envoie /api au Django local.
 // En ligne : VITE_API_URL = adresse publique du backend (réglée sur Vercel).
+import { demoApi } from './demo'
+
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export type Sport = 'surf' | 'kite' | 'windsurf'
@@ -38,6 +40,28 @@ export type Session = {
   comparison: { waste_delta: number; score_delta: number } | null
 }
 
+// Mode démo de secours : si /api/health/ ne répond pas {ok:true} en 3 s (ou ?demo=1), les sessions
+// vivent dans le navigateur (src/ui/demo.ts). Détection unique pour toute la visite.
+let demo = false
+let detection: Promise<boolean> | null = null
+export const isDemo = () => demo
+export function detectDemo(): Promise<boolean> {
+  detection ??= (async () => {
+    if (/[?&]demo=1(?![0-9])/.test(location.search + location.hash)) return (demo = true)
+    try {
+      const r = await fetch(BASE + '/api/health/', { signal: AbortSignal.timeout(3000) })
+      demo = !((await r.json()) as { ok?: boolean }).ok
+    } catch {
+      demo = true
+    }
+    return demo
+  })()
+  return detection
+}
+
+const route = async <T>(real: () => Promise<T>, fake: () => T | Promise<T>): Promise<T> =>
+  (await detectDemo()) ? fake() : real()
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(BASE + path, init)
   const body = await r.json().catch(() => ({}))
@@ -52,20 +76,30 @@ const json = (method: string, data: unknown): RequestInit => ({
 })
 
 export const api = {
-  health: () => call<{ ok: boolean }>('/api/health/'),
-  listSessions: (sport?: Sport) => call<Session[]>('/api/sessions/' + (sport ? `?sport=${sport}` : '')),
-  getSession: (id: number) => call<Session>(`/api/sessions/${id}/`),
-  startSession: (data: Partial<Session> & { spot: string }) => call<Session>('/api/sessions/', json('POST', data)),
-  updateSession: (id: number, data: Partial<Session>) => call<Session>(`/api/sessions/${id}/`, json('PATCH', data)),
+  health: () => route(() => call<{ ok: boolean }>('/api/health/'), () => ({ ok: true })),
+  listSessions: (sport?: Sport) =>
+    route(() => call<Session[]>('/api/sessions/' + (sport ? `?sport=${sport}` : '')), () => demoApi.list(sport)),
+  getSession: (id: number) => route(() => call<Session>(`/api/sessions/${id}/`), () => demoApi.get(id)),
+  startSession: (data: Partial<Session> & { spot: string }) =>
+    route(() => call<Session>('/api/sessions/', json('POST', data)), () => demoApi.start(data)),
+  updateSession: (id: number, data: Partial<Session>) =>
+    route(() => call<Session>(`/api/sessions/${id}/`, json('PATCH', data)), () => demoApi.update(id, data)),
   endSession: (id: number, data: Partial<Session> = {}) =>
-    call<Session>(`/api/sessions/${id}/`, json('PATCH', { ...data, end: true })),
-  uploadPhoto: (id: number, kind: 'before' | 'after', image: Blob) => {
-    const form = new FormData()
-    form.append('kind', kind)
-    form.append('image', image, 'plage.jpg')
-    return call<Session>(`/api/sessions/${id}/photos/`, { method: 'POST', body: form })
-  },
-  exportCsvUrl: () => BASE + '/api/export.csv',
-  // Photo.url est relative (/media/...) : toujours l'afficher via mediaUrl.
-  mediaUrl: (url: string) => BASE + url,
+    route(
+      () => call<Session>(`/api/sessions/${id}/`, json('PATCH', { ...data, end: true })),
+      () => demoApi.update(id, data, true),
+    ),
+  uploadPhoto: (id: number, kind: 'before' | 'after', image: Blob) =>
+    route(
+      () => {
+        const form = new FormData()
+        form.append('kind', kind)
+        form.append('image', image, 'plage.jpg')
+        return call<Session>(`/api/sessions/${id}/photos/`, { method: 'POST', body: form })
+      },
+      () => demoApi.photo(id, kind, image),
+    ),
+  exportCsvUrl: () => (demo ? demoApi.csvUrl() : BASE + '/api/export.csv'),
+  // Photo.url est relative (/media/...) : toujours l'afficher via mediaUrl. En démo, c'est un data URL.
+  mediaUrl: (url: string) => (url.startsWith('data:') ? url : BASE + url),
 }

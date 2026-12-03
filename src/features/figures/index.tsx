@@ -4,7 +4,7 @@ import { f, useMeteo } from '../../ui/meteo'
 import { prefs, SPORT_LABELS } from '../../ui/prefs'
 import { FIGURES, NIVEAUX, TRACES, faisable, titre, type Figure, type Verdict } from './figures'
 
-export const meta = { path: '/figures', label: 'Figures', order: 2.5 }
+export const meta = { path: '/figures', label: 'Figures', order: 1 }
 
 const SPORTS = Object.keys(SPORT_LABELS) as Sport[]
 const TOTAL = SPORTS.reduce((n, s) => n + FIGURES[s].length, 0)
@@ -36,25 +36,27 @@ function ecrire(ids: string[]) {
 function Pictogramme({ trace }: { trace: Figure['trace'] }) {
   const d = TRACES[trace]
   return (
-    <svg
-      viewBox="0 0 48 48"
-      width="48"
-      height="48"
-      aria-hidden="true"
-      className="shrink-0 text-ocean"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} opacity="0.45" />
-      <path
-        d={d}
-        pathLength="1"
-        className="transition-[stroke-dashoffset] duration-700 [stroke-dasharray:1] [stroke-dashoffset:1] group-focus-within:[stroke-dashoffset:0] group-hover:[stroke-dashoffset:0] motion-reduce:transition-none"
-      />
-    </svg>
+    <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-ecume">
+      <svg
+        viewBox="0 0 48 48"
+        width="36"
+        height="36"
+        aria-hidden="true"
+        className="text-ocean"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={d} opacity="0.45" />
+        <path
+          d={d}
+          pathLength="1"
+          className="transition-[stroke-dashoffset] duration-700 [stroke-dasharray:1] [stroke-dashoffset:1] group-focus-within:[stroke-dashoffset:0] group-hover:[stroke-dashoffset:0] motion-reduce:transition-none"
+        />
+      </svg>
+    </span>
   )
 }
 
@@ -91,6 +93,7 @@ export default function Figures() {
     const fait = reussies.includes(fig.id)
     const suite = fait ? reussies.filter((x) => x !== fig.id) : [...reussies, fig.id]
     setReussies(suite)
+    if (!fait) navigator.vibrate?.(10)
     ecrire(suite)
     setMessage(fait ? `${fig.nom} retirée de ta liste. Elle t’attend.` : `${fig.nom} validée, bravo !`)
   }
@@ -105,30 +108,33 @@ export default function Figures() {
   return (
     <div className="space-y-6">
       <section>
-        <h1 className="text-3xl font-black leading-tight sm:text-4xl">Tes figures</h1>
+        <h1 className="titre">Tes figures</h1>
         <p className="mt-2 text-lg">Coche celles que tu as réussies, Écume te dit lesquelles ont leur chance aujourd’hui.</p>
       </section>
 
-      <section className="card space-y-2" aria-labelledby="score-titre">
+      <section className="card space-y-3" aria-labelledby="score-titre">
         <p className="text-sm font-semibold text-abysse/70">Ton titre</p>
-        <h2 id="score-titre" className="text-2xl font-bold">{titre(n)}</h2>
+        <h2 id="score-titre" className="text-or-1 font-display font-black leading-tight">{titre(n)}</h2>
         <div
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={TOTAL}
           aria-valuenow={n}
           aria-label="Figures réussies"
-          className="h-3 overflow-hidden rounded-full bg-ocean/15"
+          className="h-4 overflow-hidden rounded-full bg-ocean/10"
         >
-          <div className="h-full rounded-full bg-ocean transition-[width] motion-reduce:transition-none" style={{ width: `${(n / TOTAL) * 100}%` }} />
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-ocean to-lagon transition-[width] duration-500 motion-reduce:transition-none"
+            style={{ width: `${(n / TOTAL) * 100}%` }}
+          />
         </div>
-        <p>{n} {n > 1 ? 'figures' : 'figure'} sur {TOTAL}</p>
+        <p className="font-semibold">{n} {n > 1 ? 'figures' : 'figure'} sur {TOTAL}</p>
         <p role="status" aria-live="polite" className="min-h-6 font-semibold text-algue">
           {message && <span key={message} className="inline-block animate-apparait">{message}</span>}
         </p>
       </section>
 
-      <div role="tablist" aria-label="Sport" className="grid grid-cols-3 gap-2" onKeyDown={clavier}>
+      <div role="tablist" aria-label="Sport" className="grid grid-cols-3 gap-1 rounded-full bg-abysse/5 p-1" onKeyDown={clavier}>
         {SPORTS.map((s) => (
           <button
             key={s}
@@ -140,7 +146,7 @@ export default function Figures() {
             aria-controls={`panneau-${s}`}
             tabIndex={sport === s ? 0 : -1}
             onClick={() => choisir(s)}
-            className={`btn px-2 ${sport === s ? 'btn-primary' : 'btn-secondary'}`}
+            className={`puce px-2 ${sport === s ? '' : 'bg-transparent shadow-none'}`}
           >
             {SPORT_LABELS[s]}
           </button>
@@ -149,25 +155,39 @@ export default function Figures() {
 
       {SPORTS.map((s) => (
         <div key={s} role="tabpanel" id={`panneau-${s}`} aria-labelledby={`onglet-${s}`} hidden={sport !== s} className="space-y-4">
-          {conditions && sport === s && <p className="font-semibold">{conditions}</p>}
+          {conditions && sport === s && <p className="font-semibold text-abysse/80">{conditions}</p>}
           <ul className="grid gap-4 sm:grid-cols-2">
             {FIGURES[s].map((fig) => {
               const v = m ? faisable(fig, m) : null
               const fait = reussies.includes(fig.id)
               return (
-                <li key={fig.id} className="card group space-y-3">
-                  <div className="flex items-start gap-3">
+                <li key={fig.id} className="card group flex flex-col gap-4 p-6">
+                  <div className="flex items-start gap-4">
                     <Pictogramme trace={fig.trace} />
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xl font-bold">{fig.nom}</h3>
-                      <p className="text-sm font-semibold text-abysse/70">{NIVEAUX[fig.niveau]}</p>
+                      <h3 className="text-xl font-bold leading-tight">{fig.nom}</h3>
+                      <p className="text-sm text-abysse/70">{NIVEAUX[fig.niveau]}</p>
                     </div>
+                    {v && <span className={`${BADGES[v].classe} shrink-0 whitespace-nowrap`}>{BADGES[v].texte}</span>}
                   </div>
-                  {v && <span className={`${BADGES[v].classe} inline-block`}>{BADGES[v].texte}</span>}
                   <p>{fig.comment}</p>
-                  <p className="italic text-abysse/80">{fig.humour}</p>
-                  <button type="button" aria-pressed={fait} onClick={() => basculer(fig)} className={`btn w-full ${fait ? 'btn-primary' : 'btn-secondary'}`}>
-                    {fait ? 'Réussie, bravo' : 'Je l’ai réussie'}
+                  <p className="text-sm italic text-abysse/70">{fig.humour}</p>
+                  <button
+                    type="button"
+                    aria-pressed={fait}
+                    onClick={() => basculer(fig)}
+                    className={`btn mt-auto w-full ${fait ? 'btn-sombre' : 'btn-secondary'}`}
+                  >
+                    {fait ? (
+                      <>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                        Réussie
+                      </>
+                    ) : (
+                      'Je l’ai réussie'
+                    )}
                   </button>
                 </li>
               )

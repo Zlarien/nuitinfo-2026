@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 /* Jetons de design communs (CONTRACT.md). Fichier partagé, intégrateur seulement.
-   Lisible en plein soleil : fond clair, texte très foncé, contrastes AA ou mieux. */
+   Direction : appli de plage, style iOS. Fond clair et texte très foncé pour le plein soleil,
+   surfaces blanches très arrondies, chrome en verre, une seule couleur d'action. */
 @theme {
-  --color-abysse: #062a3d; /* texte principal, en-tête */
-  --color-ocean: #075e85; /* actions principales, liens (6,9:1 sur blanc) */
-  --color-vague: #0b7fa8; /* accents, survols */
-  --color-ecume: #f3f9fb; /* fond de page */
-  --color-sable: #f6ecd9; /* cartes secondaires */
+  --color-abysse: #04263a; /* texte principal, surfaces sombres */
+  --color-ocean: #0369a1; /* action principale, liens (5,9:1 sur blanc) */
+  --color-vague: #0891d1; /* accents, anneaux de focus */
+  --color-lagon: #5ad1e6; /* lueurs et décor uniquement, jamais de texte dessus ni avec */
+  --color-ecume: #f1f6f9; /* fond de page */
+  --color-sable: #f6ecd9; /* surfaces chaudes secondaires */
   --color-algue: #136b3a; /* bon, propre (6,6:1) */
   --color-corail: #b4410e; /* attention (5,4:1) */
   --color-alerte: #a51d1d; /* danger, risque santé (7,1:1) */
@@ -15,10 +17,21 @@
   /* Titres : arrondie du système (SF Rounded sur Apple), sans téléchargement. */
   --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
 
+  /* Échelle au nombre d'or (φ = 1,618) : chaque taille vaut la précédente fois φ. */
+  --text-or-1: 1.618rem;
+  --text-or-2: 2.618rem;
+  --aspect-or: 1.618 / 1;
+
+  /* Ombres douces, teintées abysse (jamais de gris neutre). */
+  --shadow-carte: 0 1px 2px rgb(4 38 58 / 0.05), 0 12px 28px -14px rgb(4 38 58 / 0.18);
+  --shadow-flottant: 0 2px 6px rgb(4 38 58 / 0.08), 0 18px 40px -12px rgb(4 38 58 / 0.3);
+
   /* Motion : déclenchée par une action du surfeur, jamais décorative. */
+  --ease-ressort: cubic-bezier(0.2, 0.9, 0.25, 1); /* amorti critique, sans rebond */
   --animate-balayage: balayage 1.6s cubic-bezier(0.65, 0, 0.35, 1) both; /* révélation avant/après */
   --animate-scan: scan 1.4s ease-in-out infinite; /* photo en cours d'analyse */
-  --animate-apparait: apparait 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; /* résultat qui arrive */
+  --animate-apparait: apparait 0.45s var(--ease-ressort) both; /* résultat qui arrive */
+  --animate-materialise: materialise 0.4s var(--ease-ressort) both; /* surface en verre qui arrive */
 
   @keyframes balayage {
     0% { --pos: 100%; }
@@ -33,6 +46,10 @@
     from { opacity: 0; transform: translateY(12px) scale(0.98); }
     to { opacity: 1; transform: none; }
   }
+  @keyframes materialise {
+    from { opacity: 0; transform: scale(0.94); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
 }
 
 /* Position du séparateur du comparateur, animable (0% = tout après, 100% = tout avant). */
@@ -42,36 +59,82 @@
   initial-value: 50%;
 }
 
-h1, h2 {
-  font-family: var(--font-display);
-}
-
 html {
   background: var(--color-ecume);
   color: var(--color-abysse);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-vague);
+  outline-offset: 3px;
 }
 
 @layer components {
+  /* Grand titre de page, façon iOS : serré, très gras. */
+  .titre {
+    @apply font-display text-[2.125rem] leading-[1.05] font-black tracking-[-0.02em];
+  }
+  .sous-titre {
+    @apply font-display text-xl leading-tight font-bold tracking-[-0.01em];
+  }
+
+  /* Boutons pilule. Le retour se fait à l'appui (pointer-down), pas au relâchement. */
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-semibold transition-colors focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-vague disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[1.0625rem] font-semibold transition-[transform,background-color,opacity] duration-100 ease-out select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply bg-ocean text-white hover:bg-abysse;
+    @apply bg-ocean text-white shadow-[0_8px_20px_-8px_rgb(3_105_161/0.7)] hover:bg-[#02598a];
   }
   .btn-secondary {
-    @apply border-2 border-ocean bg-white text-ocean hover:bg-ecume;
+    @apply bg-ocean/10 text-ocean hover:bg-ocean/15;
   }
+  .btn-sombre {
+    @apply bg-abysse text-white hover:bg-[#073a57];
+  }
+  /* Sur une photo ou un fond sombre. */
+  .btn-verre {
+    @apply border border-white/30 bg-white/20 text-white backdrop-blur-xl hover:bg-white/30;
+  }
+
+  /* Puce de choix : fonctionne avec aria-pressed, aria-checked ou aria-selected. */
+  .puce {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-white px-4 font-semibold whitespace-nowrap text-abysse shadow-carte transition-[transform,background-color,color] duration-100 ease-out select-none active:scale-[0.96];
+  }
+  .puce[aria-pressed="true"],
+  .puce[aria-checked="true"],
+  .puce[aria-selected="true"] {
+    @apply bg-abysse text-white;
+  }
+
   .card {
-    @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-abysse/10;
+    @apply rounded-[1.75rem] bg-white p-5 shadow-carte;
   }
+  /* Chrome flottant translucide : le contenu défile dessous. */
+  .verre {
+    @apply border border-white/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150;
+  }
+  .verre-sombre {
+    @apply border border-white/15 bg-abysse/45 text-white backdrop-blur-xl backdrop-saturate-150;
+  }
+
   .badge-ok {
-    @apply rounded-full bg-algue px-3 py-1 text-sm font-semibold text-white;
+    @apply inline-flex items-center rounded-full bg-algue px-3 py-1 text-sm font-semibold text-white;
   }
   .badge-warn {
-    @apply rounded-full bg-corail px-3 py-1 text-sm font-semibold text-white;
+    @apply inline-flex items-center rounded-full bg-corail px-3 py-1 text-sm font-semibold text-white;
   }
   .badge-danger {
-    @apply rounded-full bg-alerte px-3 py-1 text-sm font-semibold text-white;
+    @apply inline-flex items-center rounded-full bg-alerte px-3 py-1 text-sm font-semibold text-white;
+  }
+
+  /* Rangée qui défile à l'horizontale, bord à bord, sans barre visible. */
+  .rangee {
+    @apply -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
   }
 }
 
@@ -80,4 +143,12 @@ html {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .verre { background: #fff; backdrop-filter: none; }
+  .verre-sombre, .btn-verre { background: var(--color-abysse); backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .verre, .card, .puce { border: 2px solid var(--color-abysse); background: #fff; backdrop-filter: none; }
+  .verre-sombre, .btn-verre { border: 2px solid #fff; background: var(--color-abysse); backdrop-filter: none; }
 }
