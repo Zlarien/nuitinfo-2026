@@ -1,0 +1,272 @@
+import { useEffect, useRef, useState } from 'react'
+import { api, type Session } from '../../ui/api'
+import { prefs, SPORT_LABELS } from '../../ui/prefs'
+import { useMeteo } from '../../ui/meteo'
+import Comparateur from './Comparateur'
+import Eau from './Eau'
+import MeteoBandeau from './MeteoBandeau'
+import PhotoStep from './PhotoStep'
+
+export const meta = { path: '/session', label: 'Ma session', order: 2 }
+
+type Step = 'loading' | 'ready' | 'before' | 'water' | 'after' | 'result'
+
+function stepFor(s: Session): Step {
+  if (s.ended_at) return 'result'
+  if (s.photos.some((p) => p.kind === 'after')) return 'after'
+  if (s.photos.some((p) => p.kind === 'before')) return 'water'
+  return 'before'
+}
+
+function clock(ms: number): string {
+  const t = Math.max(0, Math.floor(ms / 1000))
+  const h = Math.floor(t / 3600)
+  const m = String(Math.floor((t % 3600) / 60)).padStart(2, '0')
+  const sec = String(t % 60).padStart(2, '0')
+  return h > 0 ? `${h} h ${m} min ${sec} s` : `${m} min ${sec} s`
+}
+
+const STEP_NAMES: Record<Step, string> = {
+  loading: 'Chargement',
+  ready: 'Étape 1 sur 5 : prêt',
+  before: 'Étape 2 sur 5 : photo avant',
+  water: "Étape 3 sur 5 : dans l'eau",
+  after: 'Étape 4 sur 5 : photo après',
+  result: 'Étape 5 sur 5 : résultat',
+}
+
+export default function SessionPage() {
+  const [step, setStep] = useState<Step>(() => (prefs.currentSession() ? 'loading' : 'ready'))
+  const [session, setSession] = useState<Session | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const retry = useRef<(() => void) | null>(null)
+
+  const sport = prefs.sport()
+  const spot = prefs.spot()
+  const { data: meteo, erreur: meteoErreur } = useMeteo(spot.lat, spot.lon)
+
+  // Reprise d'une session en cours au chargement.
+  useEffect(() => {
+    const id = prefs.currentSession()
+    if (!id) return
+    let alive = true
+    api
+      .getSession(id)
+      .then((s) => {
+        if (!alive) return
+        setSession(s)
+        setStep(stepFor(s))
+      })
+      .catch(() => {
+        if (!alive) return
+        prefs.setCurrentSession(null)
+        setStep('ready')
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // Chrono.
+  useEffect(() => {
+    if (step !== 'water') return
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [step])
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    retry.current = () => void run(action)
+    try {
+      await action()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Une erreur est survenue.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const start = () =>
+    run(async () => {
+      const s = await api.startSession({
+        pseudo: prefs.pseudo(),
+        sport,
+        spot: spot.name,
+        city: spot.city,
+        lat: spot.lat,
+        lon: spot.lon,
+      })
+      prefs.setCurrentSession(s.id)
+      setSession(s)
+      setNow(Date.now())
+      setStep('before')
+    })
+
+  const reset = () => {
+    prefs.setCurrentSession(null)
+    setSession(null)
+    setError(null)
+    setStep('ready')
+  }
+
+  const errorBox = error ? (
+    <div role="alert" className="rounded-2xl bg-alerte/10 p-4 text-alerte ring-1 ring-alerte/40">
+      <p className="font-semibold">{error}</p>
+      <button type="button" className="btn btn-secondary mt-3" onClick={() => retry.current?.()} disabled={busy}>
+        Réessayer
+      </button>
+    </div>
+  ) : null
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-black leading-tight sm:text-4xl">Ma session</h1>
+      {step !== 'loading' ? <MeteoBandeau data={meteo} erreur={meteoErreur} /> : null}
+      <p className="sr-only" aria-live="polite">{STEP_NAMES[step]}</p>
+
+      {step === 'loading' ? <p role="status">Chargement…</p> : null}
+
+      {step === 'ready' ? (
+        <section className="space-y-4" aria-labelledby="pret">
+          <h2 id="pret" className="text-2xl font-black">Prêt·e ?</h2>
+          <p className="text-lg">
+            {SPORT_LABELS[sport]} à <strong>{spot.name}</strong>, {spot.city}. On prend la plage en photo avant et après,
+            et on regarde si tu l'as laissée comme tu l'as trouvée.
+          </p>
+          {errorBox}
+          <button type="button" className="btn btn-primary min-h-16 w-full text-xl" onClick={start} disabled={busy}>
+            {busy ? 'On prépare ta session…' : "Je me mets à l'eau"}
+          </button>
+        </section>
+      ) : null}
+
+      {step === 'before' && session ? (
+        <PhotoStep
+          kind="before"
+          sessionId={session.id}
+          title="Photo avant : la plage telle qu'elle est"
+          intro="Cadre le sable et l'eau devant toi. Pas besoin d'un chef-d'œuvre, juste de ce qu'on voit."
+          continueLabel="C'est parti, direction l'eau"
+          skipLabel="Passer la photo"
+          meteo={meteo}
+          onContinue={async (s) => {
+            if (s) setSession(s)
+            setNow(Date.now())
+            setStep('water')
+          }}
+        />
+      ) : null}
+
+      {step === 'water' && session ? (
+        <section className="space-y-4 text-center" aria-labelledby="eau">
+          <h2 id="eau" className="text-2xl font-black">Tu es dans l'eau</h2>
+          <Eau photo={session.photos.find((x) => x.kind === 'before')} temps={clock(now - new Date(session.started_at).getTime())} meteo={meteo} />
+          <p className="text-lg">Profite de la vague, on garde le compte. Pense à regarder où tu mets les pieds en sortant.</p>
+          <button type="button" className="btn btn-primary min-h-16 w-full text-xl" onClick={() => setStep('after')}>
+            Je sors
+          </button>
+        </section>
+      ) : null}
+
+      {step === 'after' && session ? (
+        <PhotoStep
+          kind="after"
+          sessionId={session.id}
+          title="Photo après : et maintenant ?"
+          intro="Même endroit, même cadrage si tu peux. On compare avec tout à l'heure."
+          continueLabel="Voir mon résultat"
+          skipLabel="Passer la photo"
+          meteo={meteo}
+          onContinue={async () => {
+            setSession(await api.endSession(session.id, {}))
+            setStep('result')
+          }}
+        />
+      ) : null}
+
+      {step === 'result' && session ? <Result session={session} onReset={reset} /> : null}
+    </div>
+  )
+}
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n > 1 ? 's' : ''}`
+}
+
+function Result({ session, onReset }: { session: Session; onReset: () => void }) {
+  const before = session.photos.find((p) => p.kind === 'before')
+  const after = session.photos.find((p) => p.kind === 'after')
+  const c = session.comparison
+
+  let verdict: { badge: string; title: string; text: string } | null = null
+  if (c) {
+    const d = c.waste_delta
+    const wasteTxt =
+      d > 0 ? `${plural(d, 'déchet')} de plus` : d < 0 ? `${plural(-d, 'déchet')} de moins` : 'autant de déchets'
+    if (c.score_delta >= 5) {
+      verdict = {
+        badge: 'badge-danger',
+        title: 'Plage plus sale',
+        text: `La plage a l'air plus sale qu'à ton arrivée (${wasteTxt}). Un petit ramassage avant de partir ?`,
+      }
+    } else if (c.score_delta <= -5) {
+      verdict = {
+        badge: 'badge-ok',
+        title: 'Plage plus propre',
+        text: `Bravo, la plage a l'air plus propre qu'à ton arrivée (${wasteTxt}). Tu y es peut-être pour quelque chose.`,
+      }
+    } else {
+      verdict = {
+        badge: 'badge-warn',
+        title: 'Plage pareille',
+        text: `Pas de vrai changement entre tes deux photos (${wasteTxt}). La plage est restée comme tu l'as trouvée.`,
+      }
+    }
+  }
+
+  const duration = session.duration_minutes
+
+  return (
+    <section className="space-y-4" aria-labelledby="resultat">
+      <div>
+        <h2 id="resultat" className="text-2xl font-black">Ta session est terminée</h2>
+        <p className="mt-1 text-lg">
+          {SPORT_LABELS[session.sport]} à {session.spot}
+          {duration !== null ? `, ${duration} min dans l'eau` : ''}.
+        </p>
+      </div>
+
+      <Comparateur before={before} after={after} />
+      {before && after ? (
+        <p className="text-center text-sm text-abysse/80">Glisse le curseur pour passer de l'avant à l'après.</p>
+      ) : null}
+
+      <div className="space-y-2">
+        {verdict && c ? (
+          <>
+            <p>
+              <span className={verdict.badge}>{verdict.title}</span>
+            </p>
+            <p className="text-3xl font-black leading-tight">
+              Score {c.score_delta > 0 ? '+' : ''}
+              {Math.round(c.score_delta)} {Math.abs(Math.round(c.score_delta)) >= 2 ? "points" : "point"}
+            </p>
+            <p className="text-lg">{verdict.text}</p>
+          </>
+        ) : (
+          <p className="text-lg">Il faut les deux photos pour comparer. La prochaine fois, on les prend toutes les deux.</p>
+        )}
+        <p className="text-sm text-abysse/80">
+          Le score se base sur les déchets visibles et l'aspect de l'eau sur la photo. Ce n'est pas une mesure bactérienne.
+        </p>
+      </div>
+
+      <button type="button" className="btn btn-primary w-full" onClick={onReset}>
+        Nouvelle session
+      </button>
+    </section>
+  )
+}
