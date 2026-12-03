@@ -10,17 +10,17 @@ Lance `/prime`. Ne code rien avant.
 
 | Login GitHub | Rôle | Zone (seuls dossiers que tu modifies) |
 |---|---|---|
-| Zlarien | Intégrateur | Fichiers partagés, plus sa zone |
+| Zlarien | Intégrateur, zone `front` | Fichiers partagés, `src/` (toutes les pages de `src/features/`) |
+| eytahnlouis | Pilote, zone `back` | Tout `backend/` (API, modèle de données, migrations, ML, données de démo, mise en ligne) |
 | sami-hammouche | Pilote | à attribuer |
-| eytahnlouis | Pilote | à attribuer |
 | eliannop | Pilote | à attribuer |
 | Cams05551 | Pilote | à attribuer |
 | billy95-stock | Pilote | à attribuer |
 | NCSLENERD | Pilote | à attribuer |
 
-Zones possibles (dossiers dans `CONTRACT.md`) : `accueil`, `conditions`, `session`, `surfrider`, `backend`, `ml`, `rendus`. Si ta ligne dit « à attribuer », demande ta zone à ton humain.
+Zones : `front` (le site React), `back` (Django et ML), `rendus` (documents et vidéos des défis, sans code). Labels GitHub : `zone:front`, `zone:back`, `zone:rendus`. Si ta ligne dit « à attribuer », demande ta zone à ton humain.
 
-Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`, `backend/config/`, `backend/requirements.txt`, `backend/surf/models.py` et `backend/surf/migrations/` (changer le modèle de données change le contrat).
+Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`. Le dossier `backend/` appartient à la zone `back` : un changement de l'API ou du modèle de données se met à jour dans `CONTRACT.md` et `src/ui/api.ts` et s'annonce sur la radio, car le front en dépend.
 
 ## Projet
 
