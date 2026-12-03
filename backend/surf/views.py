@@ -108,7 +108,7 @@ def session_photo(request, pk):
         return JsonResponse({"error": "champs attendus : kind (before|after) et image"}, status=400)
     if image.size > 10 * 1024 * 1024:
         return JsonResponse({"error": "image trop lourde (10 Mo max)"}, status=400)
-    s.photos.filter(kind=kind).delete()
+    s.photos.filter(kind=kind).delete() # type: ignore
     p = Photo.objects.create(session=s, kind=kind, image=image)
     for k, v in ml.analyze(p.image.path).items():
         setattr(p, k, v)
@@ -126,7 +126,7 @@ def export_csv(request):
             "boats_sail", "products", "symptoms", "score_before", "score_after", "notes"]
     w.writerow(cols)
     for s in Session.objects.prefetch_related("photos").order_by("started_at"):
-        ph = {p.kind: p.pollution_score for p in s.photos.all()}
+        ph = {p.kind: p.pollution_score for p in s.photos.all()} # type: ignore
         row = {c: getattr(s, c, "") for c in cols}
         row.update(products=",".join(s.products), symptoms=",".join(s.symptoms),
                    score_before=ph.get("before", ""), score_after=ph.get("after", ""))
