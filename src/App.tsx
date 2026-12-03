@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import Mascotte from './ui/mascotte/Mascotte'
 
 type Feature = { default: ComponentType; meta: { path: string; label: string; order?: number } }
 
@@ -45,9 +46,10 @@ export default function App() {
           ))}
         </Routes>
       </main>
-      <footer className="mx-auto max-w-3xl px-4 pb-8 text-sm text-abysse/70">
+      <footer className="mx-auto max-w-3xl px-4 pb-28 text-sm text-abysse/70">
         Données remontées à Surfrider Foundation Europe pour le suivi de la qualité des eaux toute l'année. Nuit de l'Info 2026.
       </footer>
+      <Mascotte />
     </HashRouter>
   )
 }

@@ -4,6 +4,7 @@ import { prefs, SPORT_LABELS } from '../../ui/prefs'
 import { useMeteo } from '../../ui/meteo'
 import Comparateur from './Comparateur'
 import Eau from './Eau'
+import Fiche from './Fiche'
 import MeteoBandeau from './MeteoBandeau'
 import PhotoStep from './PhotoStep'
 
@@ -181,7 +182,13 @@ export default function SessionPage() {
           skipLabel="Passer la photo"
           meteo={meteo}
           onContinue={async () => {
-            setSession(await api.endSession(session.id, {}))
+            const fin = await api.endSession(session.id, {})
+            setSession(fin)
+            try {
+              localStorage.setItem('derniere-session', JSON.stringify({ id: fin.id, fin: fin.ended_at ?? new Date().toISOString() }))
+            } catch {
+              /* stockage indisponible */
+            }
             setStep('result')
           }}
         />
@@ -263,6 +270,8 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
           Le score se base sur les déchets visibles et l'aspect de l'eau sur la photo. Ce n'est pas une mesure bactérienne.
         </p>
       </div>
+
+      <Fiche sessionId={session.id} />
 
       <button type="button" className="btn btn-primary w-full" onClick={onReset}>
         Nouvelle session

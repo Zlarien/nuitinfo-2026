@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { api } from '../../ui/api'
+
+const CLE = 'fiche-precedente'
+
+const COMPTEURS = [
+  ['swimmers', 'baigneur', 'Baigneurs'],
+  ['practitioners', 'pratiquant', 'Autres pratiquants'],
+  ['boats_fishing', 'bateau de pêche', 'Bateaux de pêche'],
+  ['boats_leisure', 'bateau de loisir', 'Bateaux de loisir'],
+  ['boats_sail', 'bateau à voile', 'Bateaux à voile'],
+] as const
+
+const PRODUITS = ['crème solaire', 'parfum', 'crème hydratante', 'maquillage', 'essence (moteur)', 'cigarette', 'autre']
+
+type Valeurs = { n: Record<string, number>; produits: string[] }
+
+function charger(): Valeurs {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLE) ?? '')
+    return { n: { ...v.n }, produits: Array.isArray(v.produits) ? v.produits : [] }
+  } catch {
+    return { n: {}, produits: [] }
+  }
+}
+
+/** Fiche rapide facultative, repliée par défaut, sous le comparateur. */
+export default function Fiche({ sessionId }: { sessionId: number }) {
+  const [ouvert, setOuvert] = useState(false)
+  const [v, setV] = useState<Valeurs>(charger)
+  const [etat, setEtat] = useState<'saisie' | 'envoi' | 'fait'>('saisie')
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [passe, setPasse] = useState(false)
+
+  if (passe) return null
+
+  const bouge = (k: string, d: number) => setV((p) => ({ ...p, n: { ...p.n, [k]: Math.max(0, (p.n[k] ?? 0) + d) } }))
+  const bascule = (p: string) =>
+    setV((x) => ({ ...x, produits: x.produits.includes(p) ? x.produits.filter((y) => y !== p) : [...x.produits, p] }))
+
+  async function envoyer() {
+    setEtat('envoi')
+    setErreur(null)
+    try {
+      await api.updateSession(sessionId, {
+        swimmers: v.n.swimmers ?? 0,
+        practitioners: v.n.practitioners ?? 0,
+        boats_fishing: v.n.boats_fishing ?? 0,
+        boats_leisure: v.n.boats_leisure ?? 0,
+        boats_sail: v.n.boats_sail ?? 0,
+        products: v.produits,
+      })
+      try {
+        localStorage.setItem(CLE, JSON.stringify(v))
+      } catch {
+        /* stockage indisponible : tant pis */
+      }
+      setEtat('fait')
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "L'envoi a échoué.")
+      setEtat('saisie')
+    }
+  }
+
+  if (etat === 'fait')
+    return (
+      <p role="status" className="card animate-apparait font-semibold">
+        Merci ! Surfrider recevra ta fiche, ça aide vraiment à surveiller la qualité de l'eau.
+      </p>
+    )
+
+  return (
+    <section className="card space-y-4" aria-label="Fiche rapide pour Surfrider">
+      <button
+        type="button"
+        className="btn btn-secondary w-full"
+        aria-expanded={ouvert}
+        aria-controls="fiche-corps"
+        onClick={() => setOuvert(!ouvert)}
+      >
+        Aider Surfrider en 20 secondes
+      </button>
+      {ouvert ? (
+        <div id="fiche-corps" className="animate-apparait space-y-4">
+          <p>
+            Surfrider croise la fréquentation de la plage et les produits utilisés avec la qualité de l'eau : tes
+            chiffres l'aident à comprendre d'où viennent les pollutions. Tout est facultatif et anonyme.
+          </p>
+          <div className="space-y-2">
+            {COMPTEURS.map(([k, mot, label]) => (
+              <div key={k} className="flex items-center justify-between gap-2">
+                <span className="font-semibold">{label}</span>
+                <span className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-secondary !min-h-12 !min-w-12 !p-0 text-2xl"
+                    aria-label={`Retirer un ${mot}`}
+                    onClick={() => bouge(k, -1)}
+                  >
+                    −
+                  </button>
+                  <output aria-live="polite" aria-label={label} className="w-10 text-center text-2xl font-black tabular-nums">
+                    {v.n[k] ?? 0}
+                  </output>
+                  <button
+                    type="button"
+                    className="btn btn-secondary !min-h-12 !min-w-12 !p-0 text-2xl"
+                    aria-label={`Ajouter un ${mot}`}
+                    onClick={() => bouge(k, 1)}
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="font-semibold">Produits utilisés aujourd'hui</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {PRODUITS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={v.produits.includes(p)}
+                  onClick={() => bascule(p)}
+                  className={`btn !min-h-12 ${v.produits.includes(p) ? 'btn-primary' : 'btn-secondary'}`}
+                >
+                  {p[0].toUpperCase() + p.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+          {erreur ? (
+            <div role="alert" className="rounded-2xl bg-alerte/10 p-4 text-alerte ring-1 ring-alerte/40">
+              <p className="font-semibold">{erreur}</p>
+              <button type="button" className="btn btn-secondary mt-3" onClick={envoyer}>
+                Réessayer
+              </button>
+            </div>
+          ) : null}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" className="btn btn-primary" onClick={envoyer} disabled={etat === 'envoi'}>
+              {etat === 'envoi' ? 'Envoi…' : 'Envoyer à Surfrider'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setPasse(true)}>
+              Passer
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
+}

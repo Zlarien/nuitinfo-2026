@@ -47,6 +47,10 @@ Présentation au public : « déchets visibles et aspect de l'eau ». Une photo 
 | `pseudo` | texte libre, `anonyme` par défaut | accueil |
 | `session-en-cours` | `id` de la session ouverte | session |
 | `figures-reussies` | tableau d'identifiants de figures réussies | figures |
+| `fiche-precedente` | `{ n: {swimmers, practitioners, boats_fishing, boats_leisure, boats_sail}, produits: string[] }` | session |
+| `derniere-session` | `{ id, fin }` (ISO), pour demander les symptômes 24 h après | session |
+| `symptomes-demandes` | ids déjà interrogés | accueil |
+| `mascotte` | `bavard`, `discret` ou `silence` | mascotte |
 
 Toujours lire et écrire `localStorage` dans un `try/catch`.
 
