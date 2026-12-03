@@ -12,6 +12,38 @@
   --color-corail: #b4410e; /* attention (5,4:1) */
   --color-alerte: #a51d1d; /* danger, risque santé (7,1:1) */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Titres : arrondie du système (SF Rounded sur Apple), sans téléchargement. */
+  --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+
+  /* Motion : déclenchée par une action du surfeur, jamais décorative. */
+  --animate-balayage: balayage 1.6s cubic-bezier(0.65, 0, 0.35, 1) both; /* révélation avant/après */
+  --animate-scan: scan 1.4s ease-in-out infinite; /* photo en cours d'analyse */
+  --animate-apparait: apparait 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; /* résultat qui arrive */
+
+  @keyframes balayage {
+    0% { --pos: 100%; }
+    55% { --pos: 0%; }
+    100% { --pos: 50%; }
+  }
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  @keyframes apparait {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Position du séparateur du comparateur, animable (0% = tout après, 100% = tout avant). */
+@property --pos {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
 }
 
 html {
