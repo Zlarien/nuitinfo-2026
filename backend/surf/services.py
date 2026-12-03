@@ -1,5 +1,74 @@
+import json
 import math
-import requests
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+SPOTS = {
+    "biarritz-grande-plage": {
+        "lat": 43.4832,
+        "lon": -1.5586,
+        "ideal_height": 0.8,
+        "height_tol": 0.5,
+        "ideal_period": 10.0,
+        "ideal_swell_dir": 300,
+        "ideal_tide": 0.0,
+        "tide_tol": 0.8,
+        "ideal_offshore_dir": 120,
+        "min_surfable_height": 0.25,
+    },
+    "anglet-cavaliers": {
+        "lat": 43.5196,
+        "lon": -1.5277,
+        "ideal_height": 0.8,
+        "height_tol": 0.5,
+        "ideal_period": 10.0,
+        "ideal_swell_dir": 300,
+        "ideal_tide": 0.0,
+        "tide_tol": 0.8,
+        "ideal_offshore_dir": 120,
+        "min_surfable_height": 0.25,
+    },
+    "hossegor-graviere": {
+        "lat": 43.6745,
+        "lon": -1.4433,
+        "ideal_height": 1.0,
+        "height_tol": 0.6,
+        "ideal_period": 12.0,
+        "ideal_swell_dir": 300,
+        "ideal_tide": 0.0,
+        "tide_tol": 0.8,
+        "ideal_offshore_dir": 120,
+        "min_surfable_height": 0.3,
+    },
+    "lacanau-ocean": {
+        "lat": 45.0016,
+        "lon": -1.2027,
+        "ideal_height": 0.9,
+        "height_tol": 0.5,
+        "ideal_period": 11.0,
+        "ideal_swell_dir": 300,
+        "ideal_tide": 0.0,
+        "tide_tol": 0.8,
+        "ideal_offshore_dir": 120,
+        "min_surfable_height": 0.25,
+    },
+}
+
+
+class UnknownSpotError(ValueError):
+    pass
+
+
+class SurfWeatherError(RuntimeError):
+    pass
+
+
+def _get_json(url: str, params: dict) -> dict:
+    query = urllib.parse.urlencode(params, doseq=True)
+    with urllib.request.urlopen(f"{url}?{query}", timeout=10) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 def angular_diff(deg1: float, deg2: float) -> float:
   """Calcule l'écart angulaire minimal entre deux caps (0 à 180°)."""
@@ -53,7 +122,12 @@ def calculate_surf_score(forecast: dict, spot: dict) -> float:
   return round(final_score, 1)
 
 
-def fetch_and_score_spot(spot: dict, days: int = 1) -> list[dict]:
+def fetch_and_score_spot(query: dict, days: int = 1) -> list[dict]:
+  spot_id = query.get("spot")
+  if spot_id not in SPOTS:
+      raise UnknownSpotError("spot inconnu")
+
+  spot = SPOTS[spot_id]
   lat, lon = spot["lat"], spot["lon"]
 
   # Appel A : Données Marines (Houle primaire + Niveau de la mer / Marée)
@@ -82,31 +156,44 @@ def fetch_and_score_spot(spot: dict, days: int = 1) -> list[dict]:
       "timezone": "Europe/Paris",
   }
 
-  marine_data = requests.get(
-      marine_url, params=marine_params, timeout=10
-  ).json()["hourly"]
-  weather_data = requests.get(
-      weather_url, params=weather_params, timeout=10
-  ).json()["hourly"]
+  try:
+      marine_data = _get_json(marine_url, marine_params)["hourly"]
+      weather_data = _get_json(weather_url, weather_params)["hourly"]
+  except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, OSError):
+      raise SurfWeatherError("service météo temporairement indisponible")
 
   scored_timeline = []
 
   # Fusion et calcul heure par heure
-  for i, timestamp in enumerate(marine_data["time"]):
-    forecast_point = {
-        "swell_height": marine_data["swell_wave_height"][i],
-        "swell_period": marine_data["swell_wave_period"][i],
-        "swell_dir": marine_data["swell_wave_direction"][i],
-        "tide_height": marine_data["sea_level_height_msl"][i],
-        "wind_speed": weather_data["wind_speed_10m"][i],
-        "wind_dir": weather_data["wind_direction_10m"][i],
-    }
+  try:
+    for i, timestamp in enumerate(marine_data["time"]):
+      values = (
+          marine_data["swell_wave_height"][i],
+          marine_data["swell_wave_period"][i],
+          marine_data["swell_wave_direction"][i],
+          marine_data["sea_level_height_msl"][i],
+          weather_data["wind_speed_10m"][i],
+          weather_data["wind_direction_10m"][i],
+      )
+      if any(value is None for value in values):
+          continue
 
-    score = calculate_surf_score(forecast_point, spot)
+      forecast_point = {
+          "swell_height": values[0],
+          "swell_period": values[1],
+          "swell_dir": values[2],
+          "tide_height": values[3],
+          "wind_speed": values[4],
+          "wind_dir": values[5],
+      }
 
-    scored_timeline.append(
-        {"time": timestamp, "score": score, "raw": forecast_point}
-    )
+      score = calculate_surf_score(forecast_point, spot)
+
+      scored_timeline.append(
+          {"time": timestamp, "score": score, "raw": forecast_point}
+      )
+  except (KeyError, IndexError, TypeError):
+      raise SurfWeatherError("service météo temporairement indisponible")
 
   return scored_timeline
 

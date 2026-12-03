@@ -5,6 +5,8 @@ import tempfile
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from .services import calculate_surf_score
+
 MEDIA = tempfile.mkdtemp()
 
 
@@ -52,3 +54,29 @@ class ParcoursSessionTest(TestCase):
         sid = self.client.post("/api/sessions/", {"spot": "Hossegor"},
                                content_type="application/json").json()["id"]
         self.assertEqual(self.client.post(f"/api/sessions/{sid}/photos/", {"kind": "before"}).status_code, 400)
+
+    def test_surf_score_refuse_un_spot_inconnu(self):
+        r = self.client.get("/api/surf-score/?spot=inconnu")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("error", r.json())
+
+    def test_calculate_surf_score_sur_un_point_fixe(self):
+        forecast = {
+            "swell_height": 1.0,
+            "swell_period": 12.0,
+            "swell_dir": 300,
+            "tide_height": 0.0,
+            "wind_speed": 5.0,
+            "wind_dir": 120,
+        }
+        spot = {
+            "ideal_height": 1.0,
+            "height_tol": 0.5,
+            "ideal_period": 12.0,
+            "ideal_swell_dir": 300,
+            "ideal_tide": 0.0,
+            "tide_tol": 0.8,
+            "ideal_offshore_dir": 120,
+            "min_surfable_height": 0.3,
+        }
+        self.assertEqual(calculate_surf_score(forecast, spot), 10.0)
