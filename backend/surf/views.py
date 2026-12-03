@@ -63,6 +63,7 @@ def health(request):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def sessions(request):
+    """Liste des sessions ou création d'une nouvelle session. GET : ?sport=surf|kite|windsurf."""
     if request.method == "GET":
         qs = Session.objects.prefetch_related("photos").order_by("-started_at")
         if request.GET.get("sport"):
@@ -126,3 +127,7 @@ def export_csv(request):
                    score_before=ph.get("before", ""), score_after=ph.get("after", ""))
         w.writerow([row[c] for c in cols])
     return resp
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
