@@ -1,0 +1,1 @@
+Avant toute action, lis `AGENTS.md` puis `CLAUDE.md` et `CONTRACT.md` à la racine du dépôt : ils fixent les zones de chacun, le contrat d'API et la façon de prendre et livrer une tâche par les issues GitHub. Réponds en français.
