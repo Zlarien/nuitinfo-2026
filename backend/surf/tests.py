@@ -1,10 +1,13 @@
 import io
 import shutil
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from . import ml
 from .services import calculate_surf_score
 
 MEDIA = tempfile.mkdtemp()
@@ -36,7 +39,7 @@ class ParcoursSessionTest(TestCase):
         self.assertEqual(r.status_code, 201)
         comp = r.json()["comparison"]
         self.assertIsNotNone(comp)
-        self.assertGreater(comp["score_delta"], 0)  # l'eau brune est jugée plus polluée
+        self.assertEqual(comp["waste_delta"], 0)
 
         r = self.client.patch(f"/api/sessions/{sid}/", {"end": True, "symptoms": ["otite"]},
                               content_type="application/json")
@@ -80,3 +83,23 @@ class ParcoursSessionTest(TestCase):
             "min_surfable_height": 0.3,
         }
         self.assertEqual(calculate_surf_score(forecast, spot), 10.0)
+
+    def test_analyze_detecte_les_bouteilles_avec_yolo(self):
+        boxes = SimpleNamespace(
+            cls=SimpleNamespace(tolist=lambda: [39.0, 39.0]),
+            conf=SimpleNamespace(tolist=lambda: [0.91, 0.84]),
+        )
+        result = SimpleNamespace(boxes=boxes)
+
+        class FakeModel:
+            names = {39: "bottle"}
+
+            def predict(self, **kwargs):
+                return [result]
+
+        with patch.object(ml, "_get_model", return_value=FakeModel()):
+            analysis = ml.analyze("photo.jpg")
+
+        self.assertEqual(analysis["waste_count"], 2)
+        self.assertEqual(analysis["pollution_score"], 25.0)
+        self.assertEqual(analysis["labels"], ["bottle"])
