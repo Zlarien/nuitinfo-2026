@@ -9,6 +9,7 @@ Seul l'intégrateur le modifie, et chaque changement est annoncé sur la radio. 
 | `/` | Accueil | accueil | `src/features/accueil/` |
 | `/conditions` | Conditions | conditions | `src/features/conditions/` |
 | `/session` | Ma session | session | `src/features/session/` |
+| `/figures` | Figures | figures | `src/features/figures/` |
 | `/surfrider` | Surfrider | surfrider | `src/features/surfrider/` |
 | (backend) | | backend | `backend/surf/` sauf `ml.py` |
 | (backend) | | ml | `backend/surf/ml.py`, `backend/surf/ml_model/` |
@@ -45,6 +46,7 @@ Présentation au public : « déchets visibles et aspect de l'eau ». Une photo 
 | `spot` | identifiant d'un spot de `src/ui/spots.ts` | accueil, conditions |
 | `pseudo` | texte libre, `anonyme` par défaut | accueil |
 | `session-en-cours` | `id` de la session ouverte | session |
+| `figures-reussies` | tableau d'identifiants de figures réussies | figures |
 
 Toujours lire et écrire `localStorage` dans un `try/catch`.
 

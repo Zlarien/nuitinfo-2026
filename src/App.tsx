@@ -22,15 +22,15 @@ export default function App() {
       <header className="bg-abysse text-white">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <span className="text-2xl font-black tracking-tight">
-            Écume<span className="ml-2 text-sm font-medium text-white/80">sessions propres, océan suivi</span>
+            Écume<span className="ml-2 hidden text-sm font-medium text-white/80 sm:inline">sessions propres, océan suivi</span>
           </span>
-          <nav aria-label="Navigation principale" className="flex flex-wrap gap-1">
+          <nav aria-label="Navigation principale" className="-mx-1 flex max-w-full gap-1 overflow-x-auto">
             {features.map((f) => (
               <NavLink
                 key={f.meta.path}
                 to={f.meta.path}
                 end
-                className="rounded-xl px-3 py-2 font-semibold hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-abysse"
+                className="shrink-0 rounded-xl px-2.5 py-2 font-semibold whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-abysse"
               >
                 {f.meta.label}
               </NavLink>
