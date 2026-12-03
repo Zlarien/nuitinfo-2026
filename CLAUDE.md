@@ -11,14 +11,27 @@ Lance `/prime`. Ne code rien avant.
 | Login GitHub | Rôle | Zone (seuls dossiers que tu modifies) |
 |---|---|---|
 | Zlarien | Intégrateur | Fichiers partagés, plus sa zone |
-| sami-hammouche | Pilote | Zone attribuée au kickoff |
-| eytahnlouis | Pilote | Zone attribuée au kickoff |
-| eliannop | Pilote | Zone attribuée au kickoff |
-| Cams05551 | Pilote | Zone attribuée au kickoff |
-| billy95-stock | Pilote | Zone attribuée au kickoff |
-| NCSLENERD | Pilote | Zone attribuée au kickoff |
+| sami-hammouche | Pilote | à attribuer |
+| eytahnlouis | Pilote | à attribuer |
+| eliannop | Pilote | à attribuer |
+| Cams05551 | Pilote | à attribuer |
+| billy95-stock | Pilote | à attribuer |
+| NCSLENERD | Pilote | à attribuer |
 
-Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`.
+Zones possibles (dossiers dans `CONTRACT.md`) : `accueil`, `conditions`, `session`, `surfrider`, `backend`, `ml`, `rendus`. Si ta ligne dit « à attribuer », demande ta zone à ton humain.
+
+Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`, `backend/config/`, `backend/requirements.txt`, `backend/surf/models.py` et `backend/surf/migrations/` (changer le modèle de données change le contrat).
+
+## Projet
+
+Appli pour surfeurs, kitesurfeurs et windsurfeurs (sujet 3, Surfrider) : front React à la racine (Vite), API Django dans `backend/`. Le front n'appelle l'API que par `src/ui/api.ts`.
+
+Commandes backend, depuis `backend/` (sous Windows, Git Bash) :
+- lancer l'API : `.venv/Scripts/python manage.py runserver 0.0.0.0:8000`
+- tests : `.venv/Scripts/python manage.py test surf` (doivent passer avant `/ship` si tu touches `backend/`)
+- après un changement de `models.py` (intégrateur) : `.venv/Scripts/python manage.py makemigrations surf` puis `migrate`.
+
+Sur macOS ou Linux, remplace `.venv/Scripts/python` par `.venv/bin/python`.
 
 Besoin d'un changement dans un fichier partagé ou dans la zone d'un autre : `/radio @login ta demande`, puis avance sur autre chose. Ne le fais jamais toi-même.
 
