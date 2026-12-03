@@ -12,8 +12,11 @@ Lance `/prime`. Ne code rien avant.
 |---|---|---|
 | Zlarien | Intégrateur | Fichiers partagés, plus sa zone |
 | sami-hammouche | Pilote | Zone attribuée au kickoff |
-| à remplir au kickoff | Pilote | `src/features/<zone>/` |
-| Tout le monde, avant le kickoff | Essai | `src/features/essai-<ton-login>/`, issues `zone:essai` |
+| eytahnlouis | Pilote | Zone attribuée au kickoff |
+| eliannop | Pilote | Zone attribuée au kickoff |
+| Cams05551 | Pilote | Zone attribuée au kickoff |
+| billy95-stock | Pilote | Zone attribuée au kickoff |
+| NCSLENERD | Pilote | Zone attribuée au kickoff |
 
 Fichiers partagés, réservés à l'intégrateur : `CLAUDE.md`, `CONTRACT.md`, `SUJET.md`, `package.json`, `package-lock.json`, `vite.config.ts`, `index.html`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/ui/`, `.claude/`.
 
