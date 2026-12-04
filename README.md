@@ -4,6 +4,8 @@ Une appli web pour surfeurs, kitesurfeurs et windsurfeurs. Sur la plage, elle do
 
 **Écume**, en ligne : https://nuitinfo-2026.vercel.app (rien à installer, pas de compte).
 
+Le rendu du sujet national, en 6 pages : [rendus/Ecume-Les-Haragas.pdf](rendus/Ecume-Les-Haragas.pdf) (source : `rendus/rendu.html`).
+
 ## Les cinq écrans
 
 | Onglet | Ce qu'on y fait |
