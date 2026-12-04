@@ -1,2 +1,4 @@
 Django==5.2.20
 pillow==13.0.0
+
+ultralytics
