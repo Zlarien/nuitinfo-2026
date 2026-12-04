@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Écume, rendu de l'équipe Les Haragas (Nuit de l'Info 2026, sujet 3)</title>
+<style>
+  /* Source du PDF de rendu. Impression : Edge, format A4, sans marges ni en-têtes. */
+  @page { size: A4; margin: 0; }
+  :root {
+    --abysse: #04263a; --ocean: #0369a1; --vague: #0891d1; --lagon: #5ad1e6;
+    --ecume: #f1f6f9; --sable: #f6ecd9; --algue: #136b3a; --corail: #b4410e;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; background: #cfd8de; }
+  body { font: 10.5pt/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--abysse); }
+  h1, h2, h3, .chiffre { font-family: "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif; }
+  .page {
+    position: relative; width: 210mm; height: 297mm; margin: 0 auto; padding: 17mm 17mm 15mm;
+    background: var(--ecume); overflow: hidden; page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h2 { margin: 0 0 2mm; font-size: 23pt; line-height: 1.1; letter-spacing: -0.02em; }
+  h3 { margin: 0 0 1mm; font-size: 12pt; line-height: 1.2; }
+  p { margin: 0 0 2.5mm; }
+  .chapo { max-width: 150mm; margin-bottom: 7mm; font-size: 12pt; line-height: 1.45; color: rgb(4 38 58 / 0.82); }
+  .pied { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8pt; color: rgb(4 38 58 / 0.78); }
+  a { color: var(--ocean); text-decoration: none; font-weight: 600; }
+  strong { font-weight: 700; }
+
+  /* Captures présentées comme des téléphones */
+  .tel { display: block; width: 100%; border: 1.4mm solid var(--abysse); border-radius: 6mm; box-shadow: 0 3mm 8mm -3mm rgb(4 38 58 / 0.45); }
+  figure { margin: 0; }
+  figcaption { margin-top: 2.5mm; font-size: 9pt; line-height: 1.35; }
+  figcaption strong { display: block; font-family: "Arial Rounded MT Bold", "Segoe UI", sans-serif; font-size: 10.5pt; }
+  .num { display: inline-grid; place-items: center; width: 6mm; height: 6mm; margin-right: 1.5mm; border-radius: 50%; background: var(--ocean); color: #fff; font-size: 9pt; font-weight: 700; }
+
+  /* Couverture */
+  .couv { background: linear-gradient(180deg, #04263a 0%, #06405f 58%, #0a5f86 100%); color: #fff; padding: 20mm 17mm 15mm; }
+  .couv .sur { font-size: 10.5pt; font-weight: 600; color: rgb(255 255 255 / 0.9); }
+  .couv h1 { margin: 7mm 0 0; font-size: 76pt; line-height: 0.95; letter-spacing: -0.03em; }
+  .couv .devise { margin: 2mm 0 6mm; font-family: "Arial Rounded MT Bold", "Segoe UI", sans-serif; font-size: 20pt; line-height: 1.15; color: var(--lagon); }
+  .couv .pitch { max-width: 140mm; font-size: 12.5pt; line-height: 1.45; color: rgb(255 255 255 / 0.92); }
+  .couv .trio { display: grid; grid-template-columns: repeat(3, 46mm); justify-content: space-between; margin: 9mm 6mm 0; }
+  .couv .tel { border-color: #021824; box-shadow: 0 6mm 14mm -4mm rgb(0 0 0 / 0.6); }
+  .couv .trio figure:nth-child(2) { margin-top: -5mm; }
+  .acces { position: absolute; left: 17mm; right: 17mm; bottom: 14mm; display: grid; grid-template-columns: 1.25fr 1fr; gap: 5mm; }
+  .acces div { padding: 4mm 5mm; border: 0.3mm solid rgb(255 255 255 / 0.25); border-radius: 5mm; background: rgb(255 255 255 / 0.1); }
+  .acces small { display: block; font-size: 8.5pt; color: rgb(255 255 255 / 0.9); }
+  .acces b { font-size: 11.5pt; color: #fff; }
+  .acces a { color: #fff; }
+
+  /* Tableau du sujet */
+  table { width: 100%; border-collapse: separate; border-spacing: 0 2.2mm; }
+  th { padding: 0 4mm 1mm; text-align: left; font-size: 8.5pt; font-weight: 700; color: rgb(4 38 58 / 0.8); }
+  td { padding: 3.4mm 4mm; background: #fff; vertical-align: top; font-size: 9.6pt; line-height: 1.42; }
+  td:first-child { width: 47mm; border-radius: 5mm 0 0 5mm; font-family: "Arial Rounded MT Bold", "Segoe UI", sans-serif; font-size: 10pt; line-height: 1.3; }
+  td:last-child { width: 33mm; border-radius: 0 5mm 5mm 0; font-size: 9pt; color: var(--ocean); font-weight: 600; }
+  td q { display: block; margin-top: 1.2mm; font: italic 8.6pt/1.35 "Segoe UI", sans-serif; color: rgb(4 38 58 / 0.82); quotes: "« " " »"; }
+
+  .cinq { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; }
+  .deux { display: grid; grid-template-columns: 106mm 1fr; gap: 6mm; align-items: start; }
+  .paire { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 5mm; }
+  .trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9mm; align-items: start; }
+  .carte { padding: 4.5mm 5mm; border-radius: 5mm; background: #fff; }
+  .carte + .carte { margin-top: 3.5mm; }
+  .carte p:last-child, .carte ul:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 2.5mm; padding-left: 4.5mm; }
+  li { margin-bottom: 0.9mm; }
+  .bande { margin-top: 6mm; padding: 4.5mm 5mm; border-radius: 5mm; background: var(--abysse); color: #fff; }
+  .bande p { margin: 0; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grille > .carte + .carte { margin-top: 0; }
+  .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm; }
+  .chiffres div { padding: 3.5mm 4mm; border-radius: 5mm; background: #fff; }
+  .chiffre { display: block; font-size: 19pt; line-height: 1.05; color: var(--ocean); }
+  .chiffres small { font-size: 8.5pt; line-height: 1.3; display: block; margin-top: 1mm; color: rgb(4 38 58 / 0.8); }
+  .sable { background: var(--sable); }
+</style>
+</head>
+<body>
+
+<!-- 1. Couverture -->
+<section class="page couv">
+  <p class="sur">Nuit de l'Info 2026, sujet 3 : suivre l'activité des surfeurs et l'exposition à leur milieu (Surfrider Foundation Europe)</p>
+  <h1>Écume</h1>
+  <p class="devise">Ta session compte pour l'océan.</p>
+  <p class="pitch">
+    Sur la plage, Écume dit au surfeur, au kitesurfeur ou au windsurfeur si ça vaut le coup aujourd'hui, lui fait
+    prendre la plage en photo avant et après sa session, et transforme ces deux gestes en données pour Surfrider.
+    Sans compte, sans installation, sans fiche papier.
+  </p>
+  <div class="trio">
+    <figure><img class="tel" src="captures/spot.jpg" alt="Écran Spot : verdict du jour, houle, vent, eau, marée et fond marin sous une mer animée"></figure>
+    <figure><img class="tel" src="captures/resultat.jpg" alt="Écran de résultat : comparateur avant et après, plage plus sale de 23 points"></figure>
+    <figure><img class="tel" src="captures/impact.jpg" alt="Écran Impact : chiffres clés et carte des spots pour Surfrider"></figure>
+  </div>
+  <div class="acces">
+    <div>
+      <small>Le site, à ouvrir de préférence sur un téléphone</small>
+      <b><a href="https://nuitinfo-2026.vercel.app">https://nuitinfo-2026.vercel.app</a></b>
+    </div>
+    <div>
+      <small>Le code source, équipe Les Haragas</small>
+      <b><a href="https://github.com/Zlarien/nuitinfo-2026">github.com/Zlarien/nuitinfo-2026</a></b>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Le sujet, point par point -->
+<section class="page">
+  <h2>Le sujet, point par point</h2>
+  <p class="chapo">Nous avons relu l'énoncé de Surfrider ligne à ligne. Voici chaque demande, ce qu'Écume en fait, et l'écran où le vérifier.</p>
+  <table>
+    <tr><th>Ce que demande l'énoncé</th><th>Ce que fait Écume</th><th>Où le voir</th></tr>
+    <tr>
+      <td>Donner envie d'ouvrir l'appli à chaque session<q>agréger houle, marée, vent, fond, pour ne pas multiplier les outils</q></td>
+      <td>Un seul écran remplace la tournée des sites météo : un verdict en une phrase pour ton sport (surf, kite ou windsurf), puis houle, période, vent, rafales, température de l'eau, marée, fond marin et prévisions des prochaines heures. Changer de sport ou de spot prend un tap.</td>
+      <td>Onglet Spot</td>
+    </tr>
+    <tr>
+      <td>Des données complètes, sans la corvée<q>la fiche papier est fastidieuse : date, durée, lieu, pollution visible</q></td>
+      <td>La date, les heures de début et de fin, la durée et le lieu se remplissent tout seuls. La pollution visible passe par deux photos. Le reste tient en une fiche de 20 secondes, faite de puces et de compteurs, entièrement facultative.</td>
+      <td>Bouton central, puis « Aider Surfrider en 20 secondes »</td>
+    </tr>
+    <tr>
+      <td>Visualiser et extraire les données<q>pour l'expertise et le plaidoyer européen</q></td>
+      <td>Un tableau de bord : chiffres clés, carte des spots colorée selon le score, détail par spot, fréquentation moyenne, produits utilisés, aspect de l'eau, déchets vus, symptômes déclarés, dernières sessions. Tout s'exporte en CSV, lisible directement dans un tableur.</td>
+      <td>Onglet Impact, bouton « Exporter en CSV »</td>
+    </tr>
+    <tr>
+      <td>Des pratiquants réguliers, toute l'année</td>
+      <td>Un carnet de glisse compte les sessions, le temps dans l'eau et les semaines d'affilée. Les figures réussies font monter en grade, de « Bouchon de liège » à « Légende de la côte ». Trois sports, donc une raison de venir même sans vagues.</td>
+      <td>Bouton central (écran de départ), onglet Figures</td>
+    </tr>
+    <tr>
+      <td>L'après-session, absent aujourd'hui<q>comme il en existe pour le running ou le vélo</q></td>
+      <td>En sortant de l'eau : le comparateur avant et après, le bilan de la session, un bouton pour la partager. Le lendemain, l'appli demande comment tu vas (otite, gastro, irritation), ce qui relie enfin baignade et santé.</td>
+      <td>Écran de résultat, puis onglet Spot le lendemain</td>
+    </tr>
+    <tr>
+      <td>Les données listées par Surfrider</td>
+      <td>Toutes y sont : ville, spot, nom du waterman, date, début, fin, durée ; baigneurs, autres pratiquants, bateaux de pêche, de loisir et à voile ; les neuf produits de l'énoncé, de la crème solaire aux engrais et aux peintures. Nous avons ajouté l'aspect de l'eau et les déchets vus.</td>
+      <td>La fiche, l'onglet Impact et le CSV</td>
+    </tr>
+  </table>
+  <div class="pied"><span>Écume, équipe Les Haragas</span><span>2</span></div>
+</section>
+
+<!-- 3. Le parcours -->
+<section class="page">
+  <h2>Deux minutes dans la peau d'un surfeur</h2>
+  <p class="chapo">C'est le chemin à suivre pour juger le site. Sans plage sous la main, le bouton « Essayer avec une plage d'exemple » fournit les deux photos.</p>
+  <div class="cinq">
+    <figure>
+      <img class="tel" src="captures/spot.jpg" alt="Écran Spot">
+      <figcaption><strong><span class="num">1</span>Est-ce que j'y vais ?</strong>Le verdict du jour sous une mer calculée en direct à partir de la vraie houle du spot.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/viseur.jpg" alt="Viseur de la photo avant, avec repères de houle, vent et horizon">
+      <figcaption><strong><span class="num">2</span>La plage, avant</strong>Un viseur en réalité augmentée : houle, vent, eau et ligne d'horizon par-dessus la caméra.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/analyse.jpg" alt="Photo après analysée, avec son score">
+      <figcaption><strong><span class="num">3</span>La plage, après</strong>En sortant de l'eau, la seconde photo est analysée et notée de 0 à 100.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/resultat.jpg" alt="Comparateur avant et après">
+      <figcaption><strong><span class="num">4</span>Le verdict</strong>Les deux photos superposées : on fait glisser pour voir ce qui a changé.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/fiche.jpg" alt="Fiche rapide pour Surfrider">
+      <figcaption><strong><span class="num">5</span>Vingt secondes pour Surfrider</strong>Déchets, aspect de l'eau, monde sur la plage, produits utilisés.</figcaption>
+    </figure>
+  </div>
+  <div class="bande">
+    <p><strong>Notre moment fort :</strong> la comparaison des deux photos. La séparation balaie la plage comme une vague, le score tombe, et la session apparaît aussitôt dans le tableau de bord de Surfrider. Le surfeur a donné ses données sans remplir un seul champ de texte.</p>
+  </div>
+  <div class="grille" style="margin-top: 4mm;">
+    <div class="carte"><h3>Rien ne bloque le visiteur</h3><p>Pas de compte, pas d'installation. La caméra est proposée, jamais imposée : on peut choisir une photo ou prendre l'exemple. Chaque photo peut être passée, et la fiche aussi.</p></div>
+    <div class="carte"><h3>Le site marche même sans serveur</h3><p>Si l'API ne répond pas, Écume passe seul en mode démo : tout fonctionne, et les sessions du visiteur restent dans son navigateur. Un bandeau le dit clairement.</p></div>
+  </div>
+  <div class="pied"><span>Écume, équipe Les Haragas</span><span>3</span></div>
+</section>
+
+<!-- 4. Ce que Surfrider reçoit -->
+<section class="page">
+  <h2>Ce que Surfrider reçoit</h2>
+  <p class="chapo">L'association veut surveiller les eaux toute l'année et comprendre d'où viennent les pollutions. Chaque session lui apporte une ligne de données complète.</p>
+  <div class="deux">
+    <div>
+      <div class="paire">
+        <figure><img class="tel" src="captures/impact.jpg" alt="Tableau de bord : chiffres clés et carte des spots"></figure>
+        <figure><img class="tel" src="captures/observations.jpg" alt="Tableau de bord : fréquentation, produits, aspect de l'eau, déchets vus"></figure>
+      </div>
+      <div class="grille">
+        <div class="carte">
+          <h3>Le lendemain</h3>
+          <p>Les symptômes éventuels : otite, gastro, irritation de la peau, yeux irrités. C'est le lien entre exposition et santé que l'énoncé met en avant.</p>
+        </div>
+        <div class="carte sable">
+          <h3>Un fichier, un clic</h3>
+          <p>L'export CSV contient toutes les colonnes, en UTF-8, séparées par des points-virgules : il s'ouvre tel quel dans Excel ou LibreOffice.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="carte">
+        <h3>Par session, sans effort pour le surfeur</h3>
+        <ul>
+          <li>Ville, spot, coordonnées, sport, nom du waterman</li>
+          <li>Date, heure de début, heure de fin, durée d'exposition</li>
+          <li>Deux photos de la plage, leur score et l'écart entre les deux</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Avec la fiche de 20 secondes</h3>
+        <ul>
+          <li>Baigneurs, autres pratiquants, bateaux de pêche, de loisir, à voile</li>
+          <li>Produits utilisés dans la journée (les 9 de l'énoncé)</li>
+          <li>Aspect de l'eau : trouble, mousse, odeur, reflets huileux, couleur, algues</li>
+          <li>Déchets vus sur le sable, parmi 10 familles</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bande">
+    <p><strong>Protéger aussi le surfeur :</strong> si plus de 10 mm de pluie sont tombés en 48 heures sur le spot, Écume affiche une alerte santé avant la mise à l'eau. Les égouts et le ruissellement chargent alors la mer en bactéries.</p>
+  </div>
+  <div class="pied"><span>Écume, équipe Les Haragas</span><span>4</span></div>
+</section>
+
+<!-- 5. Pourquoi on y revient -->
+<section class="page">
+  <h2>Pourquoi on y revient</h2>
+  <p class="chapo">Une appli de collecte que personne n'ouvre ne collecte rien. Écume doit d'abord être utile et drôle pour celui qui va à l'eau.</p>
+  <div class="trois">
+    <figure>
+      <img class="tel" src="captures/carnet.jpg" alt="Carnet de glisse : sessions, temps dans l'eau, semaines d'affilée">
+      <figcaption><strong>Le carnet de glisse</strong>Sessions, temps dans l'eau, semaines d'affilée, et l'état dans lequel on a laissé la plage.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/figures.jpg" alt="Figures de surf, avec celles qui sont faisables aujourd'hui">
+      <figcaption><strong>Les figures</strong>18 figures pour 3 sports. Écume signale celles que la météo du jour permet.</figcaption>
+    </figure>
+    <figure>
+      <img class="tel" src="captures/musee.jpg" alt="Musée de la laisse de mer : la vitrine du mégot et son cartel">
+      <figcaption><strong>Le musée de la laisse de mer</strong>Chaque déchet ramassé devient une pièce de collection, avec son cartel.</figcaption>
+    </figure>
+  </div>
+  <div class="grille" style="grid-template-columns: 1.6fr 1fr; margin-top: 5mm;">
+    <div class="carte">
+      <h3>Bernard, la mascotte</h3>
+      <p>Un bernard-l'ermite logé dans un bouchon en plastique. Il donne un conseil par page, s'endort si on ne fait rien, et se règle : bavard, discret, silence. Pour rire, un « mode 1997 » le rend aussi pénible que les assistants d'autrefois.</p>
+    </div>
+    <div class="carte">
+      <h3>Partager sa session</h3>
+      <p>Comme après un footing : un bouton envoie le bilan aux copains, et leur donne l'adresse du site.</p>
+    </div>
+  </div>
+  <div class="bande">
+    <p><strong>Le ton :</strong> on tutoie, on ne fait pas la morale. Le musée parle d'« art minimaliste, fin du XXe siècle » pour un mégot, et le fait utile arrive juste après.</p>
+  </div>
+  <div class="pied"><span>Écume, équipe Les Haragas</span><span>5</span></div>
+</section>
+
+<!-- 6. Sous le capot -->
+<section class="page">
+  <h2>Sous le capot, et ce qu'on assume</h2>
+  <p class="chapo">Un site léger, vérifié au clic, et honnête sur ce qu'il sait faire.</p>
+  <div class="chiffres">
+    <div><span class="chiffre">122 Ko</span><small>de JavaScript compressé pour tout le site, et 10 Ko de CSS</small></div>
+    <div><span class="chiffre">3</span><small>bibliothèques à l'exécution : React, React DOM, React Router</small></div>
+    <div><span class="chiffre">0</span><small>image à télécharger dans l'interface : mascotte, musée et plages d'exemple sont dessinés par le code</small></div>
+    <div><span class="chiffre">0</span><small>erreur JavaScript sur le parcours complet, rejoué deux fois de suite par un navigateur piloté</small></div>
+  </div>
+  <div class="grille" style="grid-template-columns: 0.88fr 1fr;">
+    <div>
+      <div class="carte">
+        <h3>Technique</h3>
+        <ul>
+          <li><strong>Site :</strong> React, TypeScript, Vite, Tailwind. Mobile d'abord, style d'appli iOS.</li>
+          <li><strong>Mer animée :</strong> un programme WebGL écrit à la main, sans bibliothèque 3D. La longueur d'onde vient de la période (g·T²/2π), et chaque train de vagues est 1,618 fois plus court que le précédent, pour que le motif ne se répète jamais.</li>
+          <li><strong>API :</strong> Django et SQLite (sessions, photos, comparaison, export CSV), dans le dossier <code>backend/</code>.</li>
+          <li><strong>Météo, houle, marée :</strong> Open-Meteo, sans clé ni compte.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Accessibilité</h3>
+        <ul>
+          <li>Navigation au clavier : lien d'évitement, focus visible, focus replacé à chaque étape.</li>
+          <li>Contrastes calculés : 4,5:1 au moins pour le texte courant. Cibles tactiles de 44 px ou plus.</li>
+          <li>Les réglages du système sont respectés : moins d'animations, moins de transparence, plus de contraste. La mer peut être figée d'un bouton.</li>
+          <li>Les états ne reposent pas sur la couleur seule : chaque badge porte un mot.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="carte sable">
+        <h3>Ce que nous assumons</h3>
+        <ul>
+          <li><strong>Le score des photos est une estimation.</strong> Il repose sur la couleur de l'image (une plage brune et terne est jugée plus chargée), pas sur un modèle entraîné. Les cadres affichés sur la photo sont une illustration. Ce n'est pas une mesure bactérienne, et l'appli le dit.</li>
+          <li><strong>En ligne, le site tourne en mode démo.</strong> L'API existe dans le dépôt mais n'est pas hébergée : le tableau de bord montre 25 sessions d'exemple, plus celles du visiteur.</li>
+          <li><strong>La marée est estimée</strong> d'après le niveau de la mer heure par heure. Elle ne remplace pas l'annuaire officiel.</li>
+          <li><strong>Quatre spots</strong> pour la démonstration : Biarritz, Anglet, Hossegor, Lacanau.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>La suite logique</h3>
+        <ul>
+          <li>Héberger l'API pour que les sessions arrivent vraiment chez Surfrider.</li>
+          <li>Remplacer l'estimation par un vrai détecteur de déchets.</li>
+          <li>Ouvrir tous les spots du littoral et croiser avec les analyses d'eau de l'association.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Comment nous avons travaillé</h3>
+        <p>Le code a été écrit pendant la nuit avec des assistants de code (Claude Code, GitHub Copilot). Chaque parcours a ensuite été rejoué au clic sur le site en ligne avant d'être déclaré fini.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pied"><span>Écume, équipe Les Haragas. Site : nuitinfo-2026.vercel.app</span><span>6</span></div>
+</section>
+
+</body>
+</html>
