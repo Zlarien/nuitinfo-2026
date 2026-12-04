@@ -47,8 +47,8 @@ export default function Comparateur({ before, after }: Props) {
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: 'inset(0 calc(100% - var(--pos)) 0 0)' }}
       />
-      <span className="absolute left-5 top-5 rounded-full bg-abysse/80 px-3 py-1 text-sm font-bold text-white">Avant</span>
-      <span className="absolute right-5 top-5 rounded-full bg-abysse/80 px-3 py-1 text-sm font-bold text-white">Après</span>
+      <span className="verre-sombre absolute left-5 top-5 rounded-full px-3 py-1 text-sm font-bold">Avant</span>
+      <span className="verre-sombre absolute right-5 top-5 rounded-full px-3 py-1 text-sm font-bold">Après</span>
 
       <Coins />
       <Jauge score={after.pollution_score} className="pointer-events-none absolute bottom-5 right-5" />

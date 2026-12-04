@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import type { Photo } from '../../ui/api'
 import { direction, f, type Donnees } from '../../ui/meteo'
 
@@ -7,7 +7,7 @@ import { direction, f, type Donnees } from '../../ui/meteo'
 export function infosMeteo(d: Donnees | null) {
   const m = d?.maintenant
   return {
-    houle: m && m.houle !== null ? `Houle ${f(m.houle)} m${m.periode !== null ? ` · ${f(m.periode, 0)} s` : ''}` : null,
+    houle: m && m.houle !== null ? `Houle ${f(m.houle)} m${m.periode !== null ? `, ${f(m.periode, 0)} s` : ''}` : null,
     vent: m && m.vent !== null ? `Vent ${f(m.vent, 0)} nœuds ${direction(m.dir)}`.trim() : null,
     dir: m?.dir ?? null,
     eau: d && d.eau !== null ? `Eau ${f(d.eau, 0)} °C` : null,
@@ -52,7 +52,7 @@ export function Jauge({ score, className = '' }: { score: number; className?: st
   )
 }
 
-export const PILULE = 'rounded-full bg-abysse/60 px-2.5 py-1 font-display text-xs font-semibold tabular-nums text-white'
+export const PILULE = 'verre-sombre rounded-full px-2.5 py-1 font-display text-xs font-semibold tabular-nums'
 
 function Tag({ children, className, rev = false }: { children: ReactNode; className: string; rev?: boolean }) {
   return (
@@ -66,7 +66,8 @@ function Tag({ children, className, rev = false }: { children: ReactNode; classN
 
 /** Cadres de détection : positions pseudo-aléatoires mais stables (hash de photo.id). Un effet, pas une détection réelle. */
 export function detections(p: Photo) {
-  const textes = p.labels.slice(0, 3)
+  // « heuristique-couleur » est le nom de la méthode du serveur, pas une chose vue sur la photo.
+  const textes = p.labels.filter((l) => !l.startsWith('heuristique')).slice(0, 3)
   if (!textes.length) {
     if (p.waste_count > 0) textes.push(`déchets visibles : ${p.waste_count}`)
     if (p.pollution_score >= 50) textes.push('eau : aspect trouble')
@@ -80,9 +81,10 @@ export function detections(p: Photo) {
   })
 }
 
-type Props = { meteo: Donnees | null; photo?: Photo; analysing?: boolean; viseur?: boolean }
+/** `horizonRef` : la ligne d'horizon du viseur, que la caméra fait pivoter avec le capteur d'inclinaison. */
+type Props = { meteo: Donnees | null; photo?: Photo; analysing?: boolean; viseur?: boolean; horizonRef?: Ref<HTMLDivElement> }
 
-export default function HudRA({ meteo, photo, analysing = false, viseur = false }: Props) {
+export default function HudRA({ meteo, photo, analysing = false, viseur = false, horizonRef }: Props) {
   const i = infosMeteo(meteo)
   const marques = photo && !analysing ? detections(photo) : []
   const vent = i.vent && (
@@ -96,14 +98,16 @@ export default function HudRA({ meteo, photo, analysing = false, viseur = false 
       <Coins />
       {viseur ? (
         <>
-          <div className="absolute inset-x-0 top-1/3 border-t border-dashed border-white/70" />
-          <span className={`${PILULE} absolute right-5 top-1/3 -translate-y-full px-2 py-0.5`}>horizon</span>
+          <div ref={horizonRef} className="absolute -inset-x-1/4 top-1/3 will-change-transform">
+            <div className="border-t border-dashed border-white/80" />
+            <span className={`${PILULE} absolute right-[calc(25%+1.25rem)] top-0 -translate-y-full px-2 py-0.5`}>horizon</span>
+          </div>
           <span className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full border-2 border-white/90 motion-reduce:animate-none">
             <span className="absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
           </span>
           {i.houle ? <Tag className="left-4 top-[37%]">{i.houle}</Tag> : null}
           {vent ? <Tag rev className="right-4 top-[12%]">{vent}</Tag> : null}
-          {i.eau ? <Tag className="left-4 top-[62%]">{i.eau}</Tag> : null}
+          {i.eau ? <Tag className="left-4 top-[48%]">{i.eau}</Tag> : null}
         </>
       ) : (
         <>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Session } from '../../ui/api'
+import { crier } from '../../ui/mascotte/crier'
 import { prefs, SPORT_LABELS } from '../../ui/prefs'
 import { useMeteo } from '../../ui/meteo'
 import Comparateur from './Comparateur'
@@ -24,7 +25,7 @@ function clock(ms: number): string {
   const h = Math.floor(t / 3600)
   const m = String(Math.floor((t % 3600) / 60)).padStart(2, '0')
   const sec = String(t % 60).padStart(2, '0')
-  return h > 0 ? `${h} h ${m} min ${sec} s` : `${m} min ${sec} s`
+  return h > 0 ? `${h}:${m}:${sec}` : `${m}:${sec}`
 }
 
 const STEP_NAMES: Record<Step, string> = {
@@ -124,23 +125,30 @@ export default function SessionPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-black leading-tight sm:text-4xl">Ma session</h1>
+      <h1 className="titre">Ma session</h1>
       {step !== 'loading' ? <MeteoBandeau data={meteo} erreur={meteoErreur} /> : null}
       <p className="sr-only" aria-live="polite">{STEP_NAMES[step]}</p>
 
-      {step === 'loading' ? <p role="status">Chargement…</p> : null}
+      {step === 'loading' ? <p role="status" className="text-lg">Chargement…</p> : null}
 
       {step === 'ready' ? (
-        <section className="space-y-4" aria-labelledby="pret">
-          <h2 id="pret" className="text-2xl font-black">Prêt·e ?</h2>
-          <p className="text-lg">
-            {SPORT_LABELS[sport]} à <strong>{spot.name}</strong>, {spot.city}. On prend la plage en photo avant et après,
-            et on regarde si tu l'as laissée comme tu l'as trouvée.
-          </p>
-          {errorBox}
-          <button type="button" className="btn btn-primary min-h-16 w-full text-xl" onClick={start} disabled={busy}>
-            {busy ? 'On prépare ta session…' : "Je me mets à l'eau"}
-          </button>
+        <section aria-labelledby="pret" className="space-y-5">
+          <div className="relative -mx-5 overflow-hidden bg-abysse px-5 pb-6 pt-10 text-white sm:mx-0 sm:rounded-[1.75rem]">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_110%,rgb(90_209_230/0.4),transparent)]" />
+            <div className="relative space-y-5">
+              <h2 id="pret" className="titre">Ta plage, avant et après</h2>
+              <p className="text-lg text-white/90">
+                Une photo avant de partir, une autre en revenant. On te dit si tu l'as laissée comme tu l'as trouvée.
+              </p>
+              <p className="verre-sombre inline-flex rounded-full px-4 py-2 font-semibold">
+                {SPORT_LABELS[sport]} à {spot.name}, {spot.city}
+              </p>
+              {errorBox}
+              <button type="button" className="btn btn-primary min-h-16 w-full text-xl" onClick={start} disabled={busy}>
+                {busy ? 'On prépare ta session…' : "Je me mets à l'eau"}
+              </button>
+            </div>
+          </div>
         </section>
       ) : null}
 
@@ -162,10 +170,10 @@ export default function SessionPage() {
       ) : null}
 
       {step === 'water' && session ? (
-        <section className="space-y-4 text-center" aria-labelledby="eau">
-          <h2 id="eau" className="text-2xl font-black">Tu es dans l'eau</h2>
+        <section className="space-y-5 text-center" aria-labelledby="eau">
+          <h2 id="eau" className="sous-titre">Tu es dans l'eau</h2>
           <Eau photo={session.photos.find((x) => x.kind === 'before')} temps={clock(now - new Date(session.started_at).getTime())} meteo={meteo} />
-          <p className="text-lg">Profite de la vague, on garde le compte. Pense à regarder où tu mets les pieds en sortant.</p>
+          <p className="text-lg text-abysse/80">Profite de la vague, on garde le compte. Pense à regarder où tu mets les pieds en sortant.</p>
           <button type="button" className="btn btn-primary min-h-16 w-full text-xl" onClick={() => setStep('after')}>
             Je sors
           </button>
@@ -190,6 +198,7 @@ export default function SessionPage() {
               /* stockage indisponible */
             }
             setStep('result')
+            crier('succes', "Session envoyée à Surfrider. Merci pour l'océan !")
           }}
         />
       ) : null}
@@ -227,7 +236,7 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
       }
     } else {
       verdict = {
-        badge: 'badge-warn',
+        badge: 'badge-neutre',
         title: 'Plage pareille',
         text: `Pas de vrai changement entre tes deux photos (${wasteTxt}). La plage est restée comme tu l'as trouvée.`,
       }
@@ -237,10 +246,10 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
   const duration = session.duration_minutes
 
   return (
-    <section className="space-y-4" aria-labelledby="resultat">
+    <section className="space-y-6" aria-labelledby="resultat">
       <div>
-        <h2 id="resultat" className="text-2xl font-black">Ta session est terminée</h2>
-        <p className="mt-1 text-lg">
+        <h2 id="resultat" className="sous-titre">Ta session est terminée</h2>
+        <p className="mt-1 text-lg text-abysse/80">
           {SPORT_LABELS[session.sport]} à {session.spot}
           {duration !== null ? `, ${duration} min dans l'eau` : ''}.
         </p>
@@ -248,7 +257,7 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
 
       <Comparateur before={before} after={after} />
       {before && after ? (
-        <p className="text-center text-sm text-abysse/80">Glisse le curseur pour passer de l'avant à l'après.</p>
+        <p className="text-center text-sm text-abysse/80">Glisse pour passer de l'avant à l'après.</p>
       ) : null}
 
       <div className="space-y-2">
@@ -257,9 +266,10 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
             <p>
               <span className={verdict.badge}>{verdict.title}</span>
             </p>
-            <p className="text-3xl font-black leading-tight">
-              Score {c.score_delta > 0 ? '+' : ''}
-              {Math.round(c.score_delta)} {Math.abs(Math.round(c.score_delta)) >= 2 ? "points" : "point"}
+            <p className="text-or-2 font-display font-black leading-none tabular-nums">
+              {c.score_delta > 0 ? '+' : ''}
+              {Math.round(c.score_delta)}
+              <span className="ml-2 text-xl font-bold">{Math.abs(Math.round(c.score_delta)) >= 2 ? 'points' : 'point'}</span>
             </p>
             <p className="text-lg">{verdict.text}</p>
           </>

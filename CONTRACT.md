@@ -70,7 +70,7 @@ Selon le sport : surf, la houle d'abord ; kite et windsurf, le vent d'abord.
 
 Direction : appli de plage pour jeunes, style iOS. Simple, une action principale par écran, lisible en plein soleil. Tout est dans `src/index.css`.
 
-- **Couleurs** (classes Tailwind `bg-…`, `text-…`) : `abysse` (texte, surfaces sombres), `ocean` (seule couleur d'action), `vague` (accent, focus), `lagon` (lueur décorative, jamais de texte), `ecume` (fond de page), `sable`, `algue` (bon), `corail` (attention), `alerte` (danger).
+- **Couleurs** (classes Tailwind `bg-…`, `text-…`) : `abysse` (texte, surfaces sombres), `ocean` (seule couleur d'action), `vague` (accent, focus), `lagon` (lueur décorative, jamais de texte), `ecume` (fond de page), `sable`, `algue` (bon), `corail` (attention), `alerte` (danger). Badges : `badge-ok`, `badge-warn`, `badge-danger`, `badge-neutre`.
 - **Titres** : un seul `h1` par page avec la classe `titre` ; les `h2` avec `sous-titre`. Pas de libellé tout en majuscules, pas de surtitre au-dessus des titres.
 - **Boutons** : `btn` + `btn-primary` (une seule action principale par écran), `btn-secondary` (teinté), `btn-sombre`, `btn-verre` (sur photo ou fond sombre). Ce sont des pilules de 52 px, avec retour à l'appui déjà inclus.
 - **Choix** : `puce` avec `aria-pressed`, `aria-checked` ou `aria-selected` (l'état actif est stylé tout seul). Jamais de `<select>` pour moins de 6 choix.

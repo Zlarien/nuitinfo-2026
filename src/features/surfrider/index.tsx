@@ -45,7 +45,7 @@ function Evolution({ delta }: { delta: number | null }) {
   if (delta === null) return <span className="text-abysse/70">pas de comparaison</span>
   if (delta > 5) return <span className="badge-danger">Plus chargée</span>
   if (delta < -5) return <span className="badge-ok">Plus propre</span>
-  return <span className="badge-warn">Stable</span>
+  return <span className="badge-neutre">Stable</span>
 }
 
 function Carte({ bySpot }: { bySpot: SpotStat[] }) {

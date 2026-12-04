@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../ui/api'
+import { PIECES, ajouterAuMusee } from '../../ui/musee'
 
 const CLE = 'fiche-precedente'
 
@@ -31,12 +33,17 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'fait'>('saisie')
   const [erreur, setErreur] = useState<string | null>(null)
   const [passe, setPasse] = useState(false)
+  const [dechets, setDechets] = useState<string[]>([])
+  const [ajoutes, setAjoutes] = useState(0)
 
   if (passe) return null
 
   const bouge = (k: string, d: number) => setV((p) => ({ ...p, n: { ...p.n, [k]: Math.max(0, (p.n[k] ?? 0) + d) } }))
   const bascule = (p: string) =>
     setV((x) => ({ ...x, produits: x.produits.includes(p) ? x.produits.filter((y) => y !== p) : [...x.produits, p] }))
+
+  const basculeDechet = (id: string) =>
+    setDechets((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]))
 
   async function envoyer() {
     setEtat('envoi')
@@ -49,7 +56,14 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
         boats_leisure: v.n.boats_leisure ?? 0,
         boats_sail: v.n.boats_sail ?? 0,
         products: v.produits,
+        ...(dechets.length
+          ? { notes: 'Déchets vus : ' + PIECES.filter((p) => dechets.includes(p.id)).map((p) => p.nom).join(', ') }
+          : {}),
       })
+      if (dechets.length) {
+        ajouterAuMusee(dechets)
+        setAjoutes(dechets.length)
+      }
       try {
         localStorage.setItem(CLE, JSON.stringify(v))
       } catch {
@@ -64,9 +78,16 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
 
   if (etat === 'fait')
     return (
-      <p role="status" className="card animate-apparait font-semibold">
-        Merci ! Surfrider recevra ta fiche, ça aide vraiment à surveiller la qualité de l'eau.
-      </p>
+      <div role="status" className="card animate-apparait space-y-3">
+        <p className="font-semibold">
+          Merci ! Surfrider recevra ta fiche, ça aide vraiment à surveiller la qualité de l'eau.
+        </p>
+        {ajoutes > 0 ? (
+          <Link to="/musee" className="btn btn-secondary w-full">
+            Voir mes pièces au musée
+          </Link>
+        ) : null}
+      </div>
     )
 
   return (
@@ -86,6 +107,22 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
             Surfrider croise la fréquentation de la plage et les produits utilisés avec la qualité de l'eau : tes
             chiffres l'aident à comprendre d'où viennent les pollutions. Tout est facultatif et anonyme.
           </p>
+          <div>
+            <p className="font-semibold">Des déchets sur le sable ?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {PIECES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={dechets.includes(p.id)}
+                  onClick={() => basculeDechet(p.id)}
+                  className="puce ring-1 ring-abysse/15"
+                >
+                  {p.nom}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-2">
             {COMPTEURS.map(([k, mot, label]) => (
               <div key={k} className="flex items-center justify-between gap-2">
@@ -123,7 +160,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
                   type="button"
                   aria-pressed={v.produits.includes(p)}
                   onClick={() => bascule(p)}
-                  className={`btn !min-h-12 ${v.produits.includes(p) ? 'btn-primary' : 'btn-secondary'}`}
+                  className="puce ring-1 ring-abysse/15"
                 >
                   {p[0].toUpperCase() + p.slice(1)}
                 </button>
@@ -139,7 +176,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
             </div>
           ) : null}
           <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" className="btn btn-primary" onClick={envoyer} disabled={etat === 'envoi'}>
+            <button type="button" className="btn btn-sombre" onClick={envoyer} disabled={etat === 'envoi'}>
               {etat === 'envoi' ? 'Envoi…' : 'Envoyer à Surfrider'}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setPasse(true)}>

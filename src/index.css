@@ -131,6 +131,10 @@ h1, h2, h3 {
   .badge-danger {
     @apply inline-flex items-center rounded-full bg-alerte px-3 py-1 text-sm font-semibold text-white;
   }
+  /* État neutre : ni mieux ni pire. */
+  .badge-neutre {
+    @apply inline-flex items-center rounded-full bg-abysse px-3 py-1 text-sm font-semibold text-white;
+  }
 
   /* Rangée qui défile à l'horizontale, bord à bord, sans barre visible. */
   .rangee {

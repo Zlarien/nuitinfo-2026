@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, type Photo, type Session } from '../../ui/api'
 import type { Donnees } from '../../ui/meteo'
+import Camera, { cameraPossible, demanderInclinaison } from './Camera'
+import { plageExemple } from './exemples'
 import HudRA, { resumeHud } from './HudRA'
 import { resizeImage } from './resize'
 
@@ -22,14 +24,22 @@ export function scoreLabel(score: number): { text: string; badge: string } {
   return { text: 'Plage bien chargée', badge: 'badge-danger' }
 }
 
-export const FRAME = 'relative -mx-4 aspect-[4/5] overflow-hidden bg-abysse sm:mx-0 sm:aspect-[4/3] sm:rounded-3xl'
+export const FRAME = 'relative -mx-5 aspect-[4/5] overflow-hidden bg-abysse sm:mx-0 sm:aspect-[4/3] sm:rounded-[1.75rem]'
+
+const LIEN = 'mx-auto flex min-h-11 items-center px-4 font-semibold text-ocean underline underline-offset-4 disabled:opacity-50'
 
 export default function PhotoStep({ kind, sessionId, title, intro, continueLabel, skipLabel, meteo, onContinue }: Props) {
   const [busy, setBusy] = useState<'analyse' | 'suite' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
-  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [pending, setPending] = useState<Blob | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  const [live, setLive] = useState(false)
+  const [avis, setAvis] = useState<string | null>(null)
+  const [cameraKO, setCameraKO] = useState(false)
+  const [exemple, setExemple] = useState(false)
+  const [refaire, setRefaire] = useState(false)
+  const fichier = useRef<HTMLInputElement>(null)
 
   const photo: Photo | undefined = session?.photos.find((p) => p.kind === kind)
 
@@ -40,16 +50,18 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
     }
   }, [preview])
 
-  async function send(file: File) {
+  /** Chemin d'envoi unique : fichier choisi, photo de la caméra ou plage d'exemple. */
+  async function send(image: Blob) {
     setBusy('analyse')
     setError(null)
-    setPendingFile(file)
+    setPending(image)
     try {
-      const blob = await resizeImage(file)
+      const blob = await resizeImage(image)
       setPreview(URL.createObjectURL(blob))
       setSession(await api.uploadPhoto(sessionId, kind, blob))
-      setPendingFile(null)
+      setPending(null)
       setPreview(null)
+      setRefaire(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Envoi impossible.')
     } finally {
@@ -68,30 +80,55 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
     }
   }
 
-  const inputId = `photo-${kind}`
+  async function essayerExemple() {
+    setBusy('analyse')
+    setError(null)
+    setAvis(null)
+    try {
+      const image = await plageExemple(kind)
+      setExemple(true)
+      await send(image)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "La plage d'exemple n'a pas pu être dessinée.")
+      setBusy(null)
+    }
+  }
+
+  function ouvrirCamera() {
+    demanderInclinaison()
+    setAvis(null)
+    setLive(true)
+  }
+
   const disabled = busy !== null
   const analysing = busy === 'analyse'
   const alt = kind === 'before' ? 'Ta photo de la plage avant la session' : 'Ta photo de la plage après la session'
-  const shownUrl = analysing || (error && preview) ? preview : photo ? api.mediaUrl(photo.url) : null
+  const apercu = analysing || (error && preview) ? preview : null
+  const shownUrl = apercu ?? (photo && !refaire ? api.mediaUrl(photo.url) : null)
+  const note = photo ? scoreLabel(photo.pollution_score) : null
 
   return (
-    <section className="space-y-4" aria-labelledby={`${inputId}-titre`}>
+    <section className="space-y-5" aria-labelledby={`photo-${kind}-titre`}>
       <div>
-        <h2 id={`${inputId}-titre`} className="text-2xl font-black">{title}</h2>
-        <p className="mt-1 text-lg">{intro}</p>
+        <h2 id={`photo-${kind}-titre`} className="sous-titre">{title}</h2>
+        <p className="mt-1 text-lg text-abysse/80">{intro}</p>
       </div>
 
       <input
-        id={inputId}
+        ref={fichier}
         type="file"
         accept="image/*"
         capture="environment"
-        className="peer sr-only"
+        className="hidden"
         disabled={disabled}
         onChange={(e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
-          if (f) void send(f)
+          if (f) {
+            setExemple(false)
+            setAvis(null)
+            void send(f)
+          }
         }}
       />
 
@@ -102,64 +139,104 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
             <div aria-hidden="true" className="animate-scan pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-white/40 to-transparent motion-reduce:animate-none" />
           ) : null}
           <HudRA meteo={meteo} photo={photo} analysing={analysing} />
+          {exemple ? (
+            <span className="verre-sombre absolute right-4 top-[5.5rem] rounded-full px-3 py-1 text-sm font-semibold">
+              Plage d'exemple
+            </span>
+          ) : null}
         </div>
       ) : (
-        <label
-          htmlFor={inputId}
-          className={`${FRAME} flex cursor-pointer flex-col items-center justify-end p-6 pb-10 text-center peer-focus-visible:outline-4 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-vague sm:border-4 ${
-            disabled ? 'pointer-events-none opacity-50' : 'hover:brightness-110'
-          }`}
-        >
-          <HudRA meteo={meteo} viseur />
-          <span className="relative mt-auto flex flex-col items-center gap-1 rounded-3xl bg-abysse/70 px-5 py-3 text-white">
-            <span className="text-2xl font-black">Prends la plage en photo</span>
-            <span className="text-base">Touche ici pour ouvrir l'appareil photo</span>
-          </span>
-        </label>
+        <div className={FRAME}>
+          {live ? (
+            <Camera
+              meteo={meteo}
+              onCapture={(b) => {
+                setLive(false)
+                setExemple(false)
+                void send(b)
+              }}
+              onAnnuler={() => setLive(false)}
+              onErreur={() => {
+                setLive(false)
+                setCameraKO(true)
+                setAvis('Caméra indisponible. Choisis une photo à la place.')
+              }}
+            />
+          ) : (
+            <>
+              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_100%,rgb(90_209_230/0.35),transparent)]" />
+              <HudRA meteo={meteo} viseur />
+              <div className="absolute inset-x-5 bottom-6 mx-auto grid max-w-xs gap-3">
+                {!cameraKO && cameraPossible() ? (
+                  <button type="button" className="btn btn-primary" disabled={disabled} onClick={ouvrirCamera}>
+                    Ouvrir la caméra
+                  </button>
+                ) : null}
+                <button type="button" className="btn btn-verre" disabled={disabled} onClick={() => fichier.current?.click()}>
+                  Choisir une photo
+                </button>
+                <button type="button" className="btn btn-verre" disabled={disabled} onClick={() => void essayerExemple()}>
+                  Essayer avec une plage d'exemple
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       )}
 
-      <p className="min-h-7 text-lg font-semibold" aria-live="polite">
+      <p aria-live="polite" className={analysing ? 'text-lg font-semibold' : 'sr-only'}>
         {analysing ? 'Analyse de la plage…' : ''}
       </p>
 
       <p className="sr-only">{resumeHud(meteo, photo)}</p>
 
-      {photo && !analysing ? (
-        <p className="text-sm text-abysse/80">
-          Ce score mesure les déchets visibles et l'aspect de l'eau, pas la qualité bactérienne (0 = propre).
+      {avis ? (
+        <p role="alert" className="rounded-2xl bg-corail/10 p-4 font-semibold text-corail ring-1 ring-corail/30">
+          {avis}
         </p>
+      ) : null}
+
+      {photo && note && !analysing && shownUrl ? (
+        <div className="animate-apparait flex items-center gap-4">
+          <p className="text-or-2 font-display font-black leading-none tabular-nums">{Math.round(photo.pollution_score)}</p>
+          <div className="space-y-1">
+            <span className={note.badge}>{note.text}</span>
+            <p className="text-sm text-abysse/80">
+              Score de 0 (propre) à 100 : déchets visibles et aspect de l'eau, pas la qualité bactérienne.
+            </p>
+          </div>
+        </div>
       ) : null}
 
       {error ? (
         <div role="alert" className="rounded-2xl bg-alerte/10 p-4 text-alerte ring-1 ring-alerte/40">
           <p className="font-semibold">{error}</p>
-          {pendingFile ? (
-            <button type="button" className="btn btn-secondary mt-3" onClick={() => send(pendingFile)} disabled={disabled}>
+          {pending ? (
+            <button type="button" className="btn btn-secondary mt-3" onClick={() => void send(pending)} disabled={disabled}>
               Réessayer
             </button>
           ) : null}
         </div>
       ) : null}
 
-      <div className="grid gap-3">
-        {photo ? (
-          <>
-            <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => next(session)}>
-              {busy === 'suite' ? 'Un instant…' : continueLabel}
-            </button>
-            <label
-              htmlFor={inputId}
-              className={`btn btn-secondary cursor-pointer peer-focus-visible:outline-4 ${disabled ? 'pointer-events-none opacity-50' : ''}`}
-            >
-              Refaire la photo
-            </label>
-          </>
-        ) : (
-          <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => next(null)}>
-            {skipLabel}
+      {live ? null : photo && shownUrl ? (
+        <div className="grid gap-3">
+          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => void next(session)}>
+            {busy === 'suite' ? 'Un instant…' : continueLabel}
           </button>
-        )}
-      </div>
+          <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setRefaire(true)}>
+            Refaire la photo
+          </button>
+        </div>
+      ) : photo ? (
+        <button type="button" className={LIEN} onClick={() => setRefaire(false)}>
+          Garder ma photo
+        </button>
+      ) : (
+        <button type="button" className={LIEN} disabled={disabled} onClick={() => void next(null)}>
+          {skipLabel}
+        </button>
+      )}
     </section>
   )
 }

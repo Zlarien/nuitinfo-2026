@@ -1,7 +1,7 @@
 // Réduit une photo côté navigateur avant envoi : côté max 1600 px, JPEG 0,8.
 const MAX_SIDE = 1600
 
-export async function resizeImage(file: File): Promise<Blob> {
+export async function resizeImage(file: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null)
   if (!bitmap) throw new Error("Impossible de lire cette photo. Essaie avec une autre image.")
   const ratio = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
