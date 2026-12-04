@@ -254,6 +254,25 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
   }
 
   const duration = session.duration_minutes
+  const [partage, setPartage] = useState<string | null>(null)
+
+  // Comme après une sortie de course à pied : on montre sa session, et ça donne envie aux copains.
+  async function partager() {
+    const texte =
+      `${SPORT_LABELS[session.sport]} à ${session.spot}` +
+      (duration ? `, ${duration} min dans l'eau` : '') +
+      `. ${verdict ? verdict.title + '. ' : ''}Ma session compte pour l'océan, avec Écume.`
+    const url = location.origin + location.pathname
+    try {
+      if ('share' in navigator) await navigator.share({ title: 'Écume', text: texte, url })
+      else {
+        await (navigator as Navigator).clipboard.writeText(`${texte} ${url}`)
+        setPartage('Copié. Colle-le où tu veux.')
+      }
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setPartage("Le partage n'est pas disponible sur ce navigateur.")
+    }
+  }
 
   return (
     <section className="space-y-6" aria-labelledby="resultat">
@@ -289,6 +308,13 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
         <p className="text-sm text-abysse/80">
           Le score se base sur les déchets visibles et l'aspect de l'eau sur la photo. Ce n'est pas une mesure bactérienne.
         </p>
+      </div>
+
+      <div className="space-y-2 text-center">
+        <button type="button" className="btn btn-secondary w-full" onClick={partager}>
+          Partager ma session
+        </button>
+        <p role="status" className="text-sm text-abysse/80">{partage}</p>
       </div>
 
       <Fiche sessionId={session.id} />

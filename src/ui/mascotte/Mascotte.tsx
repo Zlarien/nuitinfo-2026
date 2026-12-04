@@ -2,24 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Bernard, { type Expression } from './Bernard'
 import { EVENEMENT_MASCOTTE, type DetailCri } from './crier'
-import { ASTUCES, CONSEILS_PAGE, TEXTE_DODO, TEXTE_PAR_DEFAUT } from './textes'
+import { ASTUCES, CLIPPY, CONSEILS_PAGE, TEXTE_DODO, TEXTE_PAR_DEFAUT } from './textes'
 
-type Mode = 'bavard' | 'discret' | 'silence'
+type Mode = 'bavard' | 'discret' | 'silence' | 'clippy'
 type Bulle = { texte: string; type: 'conseil' | 'astuce' | 'info' | 'succes' | 'erreur' | 'dodo'; reglages?: boolean }
 
 const MODES: { id: Mode; label: string }[] = [
   { id: 'bavard', label: 'Bavard : tous les conseils' },
   { id: 'discret', label: 'Discret : erreurs et clic seulement' },
   { id: 'silence', label: 'Silence : je me cache' },
+  { id: 'clippy', label: 'Mode 1997 : pénible, exprès' },
 ]
 const INACTIVITE_MS = 45_000
 const FERMETURE_MS = 7_000
 const DELAI_CONSEIL_MS = 1_500
+const CLIPPY_MS = 12_000
 
 function lireMode(): Mode {
   try {
     const m = localStorage.getItem('mascotte')
-    return m === 'discret' || m === 'silence' ? m : 'bavard'
+    return m === 'discret' || m === 'silence' || m === 'clippy' ? m : 'bavard'
   } catch {
     return 'bavard'
   }
@@ -38,6 +40,8 @@ export default function Mascotte() {
   const bouton = useRef<HTMLButtonElement>(null)
   const zoneBulle = useRef<HTMLDivElement>(null)
   const survol = useRef(false)
+  const insistant = mode === 'clippy'
+  const parle = mode === 'bavard' || insistant
 
   const setMode = (m: Mode) => {
     setModeEtat(m)
@@ -47,6 +51,7 @@ export default function Mascotte() {
       /* navigation privée : réglage gardé seulement pour cette visite */
     }
     if (m === 'silence') setBulle(null)
+    if (m === 'clippy') setBulle({ texte: "Mode 1997 activé. Je reviens toutes les douze secondes. Tu l'auras voulu.", type: 'info' })
   }
 
   const fermer = useCallback(() => {
@@ -57,25 +62,34 @@ export default function Mascotte() {
   // (1) un conseil par page et par visite
   useEffect(() => {
     const conseil = CONSEILS_PAGE[pathname]
-    if (mode !== 'bavard' || !conseil || vues.current.has(pathname)) return
+    if (!parle || !conseil || vues.current.has(pathname)) return
     // laisse le temps de lire la page avant de parler
     const minuteur = window.setTimeout(() => {
       vues.current.add(pathname)
       setBulle({ texte: conseil, type: 'conseil' })
     }, DELAI_CONSEIL_MS)
     return () => window.clearTimeout(minuteur)
-  }, [pathname, mode])
+  }, [pathname, parle])
 
   // (2) événement global crier()
   useEffect(() => {
     const ecouter = (e: Event) => {
       const { type, message } = (e as CustomEvent<DetailCri>).detail
-      if (mode === 'silence' || (type !== 'erreur' && mode !== 'bavard')) return
+      if (mode === 'silence' || (type !== 'erreur' && !parle)) return
       setBulle({ texte: message ?? TEXTE_PAR_DEFAUT[type], type })
     }
     window.addEventListener(EVENEMENT_MASCOTTE, ecouter)
     return () => window.removeEventListener(EVENEMENT_MASCOTTE, ecouter)
-  }, [mode])
+  }, [mode, parle])
+
+  // Mode 1997 : il revient toutes les douze secondes, qu'on l'ait demandé ou non (c'est le principe).
+  useEffect(() => {
+    if (!insistant) return
+    let i = 0
+    const parler = () => setBulle({ texte: CLIPPY[i++ % CLIPPY.length], type: 'info' })
+    const minuteur = window.setInterval(parler, CLIPPY_MS)
+    return () => window.clearInterval(minuteur)
+  }, [insistant])
 
   // (3) inactivité : il s'endort, la moindre action le réveille
   useEffect(() => {
@@ -87,7 +101,7 @@ export default function Mascotte() {
       setBulle((b) => (b?.type === 'dodo' ? null : b))
       minuteur = window.setTimeout(() => {
         setDort(true)
-        if (mode === 'bavard') setBulle({ texte: TEXTE_DODO, type: 'dodo' })
+        if (parle) setBulle({ texte: TEXTE_DODO, type: 'dodo' })
       }, INACTIVITE_MS)
     }
     const evts = ['pointerdown', 'keydown', 'scroll', 'pointermove'] as const
@@ -97,7 +111,7 @@ export default function Mascotte() {
       window.clearTimeout(minuteur)
       evts.forEach((n) => window.removeEventListener(n, armer))
     }
-  }, [mode])
+  }, [mode, parle])
 
   // Échap ferme la bulle ; elle se ferme seule après un moment (sauf si on est dedans)
   useEffect(() => {
@@ -105,7 +119,7 @@ export default function Mascotte() {
     const touche = (e: KeyboardEvent) => e.key === 'Escape' && fermer()
     window.addEventListener('keydown', touche)
     const minuteur =
-      bulle.type === 'dodo' || bulle.type === 'erreur' || bulle.reglages
+      bulle.type === 'dodo' || bulle.type === 'erreur' || bulle.reglages || insistant
         ? 0
         : window.setTimeout(() => {
             if (!survol.current && !zoneBulle.current?.contains(document.activeElement)) setBulle(null)
@@ -114,7 +128,7 @@ export default function Mascotte() {
       window.removeEventListener('keydown', touche)
       window.clearTimeout(minuteur)
     }
-  }, [bulle, fermer])
+  }, [bulle, fermer, insistant])
 
   // (4) clic : une astuce au hasard, jamais deux fois la même d'affilée
   const astuce = () => {
@@ -178,7 +192,18 @@ export default function Mascotte() {
             >
               Fermer
             </button>
-            {!bulle.reglages && (
+            {insistant ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('bavard')
+                  setBulle({ texte: 'Ouf. Je redeviens fréquentable.', type: 'info' })
+                }}
+                className={`min-h-9 rounded-xl px-2 font-semibold text-ocean underline hover:bg-ecume ${FOCUS}`}
+              >
+                Quitter le mode 1997
+              </button>
+            ) : !bulle.reglages && (
               <button
                 type="button"
                 onClick={() => setBulle({ ...bulle, reglages: true })}

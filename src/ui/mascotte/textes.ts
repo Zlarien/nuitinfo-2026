@@ -20,6 +20,16 @@ export const ASTUCES = [
   "Bois de l'eau avant la session : le sel et le soleil déshydratent plus vite qu'on ne le croit.",
 ]
 
+// Mode 1997 : la mascotte envahissante d'autrefois, à comparer avec les réglages sobres. Activé seulement à la demande.
+export const CLIPPY = [
+  "On dirait que tu regardes la mer. Tu veux que je la regarde avec toi ?",
+  "On dirait que tu essaies de surfer. Besoin d'aide pour te mouiller ?",
+  "Tu n'as rien cliqué depuis douze secondes. Tout va bien ?",
+  "Je vois que tu lis. Moi aussi j'aime lire. Surtout par-dessus ton épaule.",
+  "Astuce : tu peux me fermer. Je reviens dans douze secondes.",
+  "En 1997, un trombone faisait exactement ça. On l'a mis à la retraite.",
+]
+
 export const TEXTE_DODO = 'Zzz… je garde ta place au pic.'
 export const TEXTE_PAR_DEFAUT = {
   succes: "Bien joué, c'est enregistré !",
