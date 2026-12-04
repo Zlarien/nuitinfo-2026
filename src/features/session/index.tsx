@@ -3,6 +3,7 @@ import { api, type Session } from '../../ui/api'
 import { crier } from '../../ui/mascotte/crier'
 import { prefs, SPORT_LABELS } from '../../ui/prefs'
 import { useMeteo } from '../../ui/meteo'
+import Carnet from './Carnet'
 import Comparateur from './Comparateur'
 import Eau from './Eau'
 import Fiche from './Fiche'
@@ -149,6 +150,7 @@ export default function SessionPage() {
               </button>
             </div>
           </div>
+          <Carnet />
         </section>
       ) : null}
 
@@ -197,6 +199,14 @@ export default function SessionPage() {
             } catch {
               /* stockage indisponible */
             }
+            prefs.ajouterCarnet({
+              id: fin.id,
+              fin: fin.ended_at ?? new Date().toISOString(),
+              min: fin.duration_minutes,
+              sport: fin.sport,
+              spot: fin.spot,
+              delta: fin.comparison?.score_delta ?? null,
+            })
             setStep('result')
             crier('succes', "Session envoyée à Surfrider. Merci pour l'océan !")
           }}

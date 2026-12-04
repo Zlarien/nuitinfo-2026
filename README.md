@@ -8,9 +8,9 @@ Une appli web pour surfeurs, kitesurfeurs et windsurfeurs. Sur la plage, elle do
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **Spot** | Le verdict du jour pour ton sport, la houle, le vent, l'eau, l'alerte santé après de fortes pluies, les prochaines heures. La mer en haut de page est calculée en direct (WebGL sans bibliothèque) à partir de la vraie houle : longueur d'onde par g·T²/2π, trains de vagues espacés par le nombre d'or. |
+| **Spot** | Le verdict du jour pour ton sport, la houle, le vent, l'eau, la marée, le fond marin, l'alerte santé après de fortes pluies, les prochaines heures. La mer en haut de page est calculée en direct (WebGL sans bibliothèque) à partir de la vraie houle : longueur d'onde par g·T²/2π, trains de vagues espacés par le nombre d'or. |
 | **Figures** | Les figures de surf, kite et windsurf, avec celles qui sont faisables aujourd'hui d'après la météo, et un titre qui évolue quand tu les réussis. |
-| **Session** (bouton central) | La plage en photo avant et après, avec la caméra en direct et un viseur en réalité augmentée (houle, vent, horizon), l'analyse, le comparateur avant/après à faire glisser, puis la fiche pour Surfrider en 20 secondes. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
+| **Session** (bouton central) | La plage en photo avant et après, avec la caméra en direct et un viseur en réalité augmentée (houle, vent, horizon), l'analyse, le comparateur avant/après à faire glisser, puis la fiche pour Surfrider en 20 secondes (déchets, aspect de l'eau, fréquentation, produits). Ton carnet de glisse garde tes sessions, ton temps dans l'eau et tes semaines d'affilée. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
 | **Musée** | Le musée de la laisse de mer : chaque déchet ramassé devient une pièce de collection avec son cartel et sa durée de vie dans l'océan. |
 | **Impact** | Ce que Surfrider reçoit : chiffres clés, carte des spots, sessions, symptômes déclarés, export CSV. |
 

@@ -203,6 +203,18 @@ export default function Accueil() {
             )}
           </div>
           <div className="flex gap-2">{sport === 'surf' ? [houle, vent, eau] : [vent, houle, eau]}</div>
+          <div className="flex gap-2">
+            <Mesure
+              nom="Marée"
+              valeur={data ? (data.maree ? (data.maree.montante ? 'Montante' : 'Descendante') : 'n/a') : '…'}
+              detail={
+                data?.maree?.prochaine
+                  ? `${data.maree.montante ? 'haute' : 'basse'} vers ${Number(data.maree.prochaine.slice(11, 13))} h`
+                  : undefined
+              }
+            />
+            <Mesure nom="Fond" valeur={spot.fond} detail={spot.relief} />
+          </div>
         </div>
       </section>
 
@@ -287,7 +299,8 @@ export default function Accueil() {
           Ce n'est pas une vidéo : dix trains de vagues se superposent, réglés sur la houle et le vent réels du spot
           (prévisions Open-Meteo). La longueur d'onde vient de la période par g·T²/2π, chaque train est 1,618 fois plus
           court que le précédent (le nombre d'or, pour que le motif ne se répète jamais) et l'horizon est posé à la
-          section d'or du cadre. Zéro bibliothèque 3D. Ces prévisions ne disent rien de la qualité de l'eau : fie-toi
+          section d'or du cadre. Zéro bibliothèque 3D. La marée est une estimation tirée du niveau de la mer heure par
+          heure : pour naviguer, prends l'annuaire officiel. Ces prévisions ne disent rien de la qualité de l'eau : fie-toi
           aussi à ton œil et aux panneaux de la plage.
         </p>
       </details>

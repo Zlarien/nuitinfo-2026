@@ -13,7 +13,21 @@ const COMPTEURS = [
   ['boats_sail', 'bateau à voile', 'Bateaux à voile'],
 ] as const
 
-const PRODUITS = ['crème solaire', 'parfum', 'crème hydratante', 'maquillage', 'essence (moteur)', 'cigarette', 'autre']
+// Liste du sujet Surfrider : ce qui finit dans l'eau avec nous, ou depuis la côte.
+const PRODUITS = [
+  'crème solaire',
+  'parfum / déodorant',
+  'crème hydratante',
+  'maquillage',
+  'essence (moteur)',
+  'cigarette',
+  'engrais / pesticides',
+  'peintures',
+  'autre',
+]
+
+// Observations sur le milieu : ce qu'on voit ou sent sans instrument.
+const EAU = ['Eau trouble', 'Mousse', 'Mauvaise odeur', 'Reflets huileux', 'Eau colorée', 'Algues en masse']
 
 type Valeurs = { n: Record<string, number>; produits: string[] }
 
@@ -34,6 +48,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
   const [erreur, setErreur] = useState<string | null>(null)
   const [passe, setPasse] = useState(false)
   const [dechets, setDechets] = useState<string[]>([])
+  const [eau, setEau] = useState<string[]>([])
   const [ajoutes, setAjoutes] = useState(0)
 
   if (passe) return null
@@ -48,6 +63,12 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
   async function envoyer() {
     setEtat('envoi')
     setErreur(null)
+    const notes = [
+      dechets.length ? 'Déchets vus : ' + PIECES.filter((p) => dechets.includes(p.id)).map((p) => p.nom).join(', ') : '',
+      eau.length ? "Aspect de l'eau : " + eau.join(', ') : '',
+    ]
+      .filter(Boolean)
+      .join('. ')
     try {
       await api.updateSession(sessionId, {
         swimmers: v.n.swimmers ?? 0,
@@ -56,9 +77,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
         boats_leisure: v.n.boats_leisure ?? 0,
         boats_sail: v.n.boats_sail ?? 0,
         products: v.produits,
-        ...(dechets.length
-          ? { notes: 'Déchets vus : ' + PIECES.filter((p) => dechets.includes(p.id)).map((p) => p.nom).join(', ') }
-          : {}),
+        ...(notes ? { notes } : {}),
       })
       if (dechets.length) {
         ajouterAuMusee(dechets)
@@ -104,8 +123,8 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
       {ouvert ? (
         <div id="fiche-corps" className="animate-apparait space-y-4">
           <p>
-            Surfrider croise la fréquentation de la plage et les produits utilisés avec la qualité de l'eau : tes
-            chiffres l'aident à comprendre d'où viennent les pollutions. Tout est facultatif et anonyme.
+            Surfrider croise ce que tu vois, la fréquentation de la plage et les produits utilisés avec la qualité de
+            l'eau : ça l'aide à comprendre d'où viennent les pollutions. Tout est facultatif et anonyme.
           </p>
           <div>
             <p className="font-semibold">Des déchets sur le sable ?</p>
@@ -123,7 +142,24 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
               ))}
             </div>
           </div>
+          <div>
+            <p className="font-semibold">Et l'eau, elle avait l'air comment ?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {EAU.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  aria-pressed={eau.includes(o)}
+                  onClick={() => setEau((e) => (e.includes(o) ? e.filter((x) => x !== o) : [...e, o]))}
+                  className="puce ring-1 ring-abysse/15"
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="space-y-2">
+            <p className="font-semibold">Du monde autour de toi ?</p>
             {COMPTEURS.map(([k, mot, label]) => (
               <div key={k} className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{label}</span>

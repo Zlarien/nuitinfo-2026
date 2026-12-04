@@ -19,6 +19,9 @@ function write(key: string, value: string | null) {
   }
 }
 
+/** Une sortie du carnet personnel (clé localStorage `carnet`), la plus récente en premier. */
+export type Sortie = { id: number; fin: string; min: number | null; sport: Sport; spot: string; delta: number | null }
+
 export const SPORT_LABELS: Record<Sport, string> = { surf: 'Surf', kite: 'Kitesurf', windsurf: 'Windsurf' }
 
 export const prefs = {
@@ -31,6 +34,16 @@ export const prefs = {
   setSpot: (id: string) => write('spot', id),
   pseudo: (): string => read('pseudo') || 'anonyme',
   setPseudo: (p: string) => write('pseudo', p.trim() || null),
+  carnet: (): Sortie[] => {
+    try {
+      const v = JSON.parse(read('carnet') ?? '[]')
+      return Array.isArray(v) ? v : []
+    } catch {
+      return []
+    }
+  },
+  ajouterCarnet: (s: Sortie) =>
+    write('carnet', JSON.stringify([s, ...prefs.carnet().filter((x) => x.id !== s.id)].slice(0, 200))),
   currentSession: (): number | null => Number(read('session-en-cours')) || null,
   setCurrentSession: (id: number | null) => write('session-en-cours', id === null ? null : String(id)),
 }

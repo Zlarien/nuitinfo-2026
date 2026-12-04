@@ -23,9 +23,9 @@ Sur la plage, l'appli dit au surfeur, au kitesurfeur ou au windsurfeur si les co
 ## Parcours du juré
 
 Le juré visite le site vendredi matin, seul, sans compte. Tout marche même sans l'API (mode démo automatique).
-1. **Spot** : il voit tout de suite le verdict pour son sport, la houle, le vent, l'eau et l'alerte santé (pluie des 48 dernières heures), sous une mer animée par la vraie houle. Il change de sport ou de spot d'un tap.
+1. **Spot** : il voit tout de suite le verdict pour son sport, la houle, le vent, l'eau, la marée, le fond marin et l'alerte santé (pluie des 48 dernières heures), sous une mer animée par la vraie houle. Il change de sport ou de spot d'un tap.
 2. **Bouton central, « Je me mets à l'eau »** : caméra en direct avec viseur en réalité augmentée, ou « Essayer avec une plage d'exemple ». Analyse en quelques secondes, score affiché.
-3. **« Je sors »** : seconde photo, comparateur avant/après à faire glisser, durée calculée, puis la fiche pour Surfrider en 20 secondes (déchets vus, fréquentation, produits).
+3. **« Je sors »** : seconde photo, comparateur avant/après à faire glisser, durée calculée, puis la fiche pour Surfrider en 20 secondes (déchets vus, aspect de l'eau, fréquentation, produits). En revenant sur le bouton central, il retrouve son carnet de glisse : sessions, temps dans l'eau, semaines d'affilée.
 4. **Musée** : les déchets ramassés deviennent des pièces de collection, avec cartel et durée de vie dans l'océan.
 5. **Impact** : carte des spots, chiffres, sessions, export CSV pour Surfrider.
 

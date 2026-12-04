@@ -6,11 +6,11 @@ Seul l'intégrateur le modifie, et chaque changement est annoncé sur la radio. 
 
 | Chemin | Nom dans le menu | Zone | Dossier |
 |---|---|---|---|
-| `/` | Accueil | accueil | `src/features/accueil/` |
-| `/conditions` | Conditions | conditions | `src/features/conditions/` |
+| `/` | Spot | accueil | `src/features/accueil/` (les conditions y sont fusionnées ; `src/features/conditions/` ne garde que `AlerteSante.tsx`) |
 | `/session` | Ma session | session | `src/features/session/` |
 | `/figures` | Figures | figures | `src/features/figures/` |
-| `/surfrider` | Surfrider | surfrider | `src/features/surfrider/` |
+| `/musee` | Musée | musee | `src/features/musee/` |
+| `/surfrider` | Impact | surfrider | `src/features/surfrider/` |
 | (backend) | | backend | `backend/surf/` sauf `ml.py` |
 | (backend) | | ml | `backend/surf/ml.py`, `backend/surf/ml_model/` |
 
@@ -43,7 +43,7 @@ Présentation au public : « déchets visibles et aspect de l'eau ». Une photo 
 | Clé `localStorage` | Contenu | Écrit par |
 |---|---|---|
 | `sport` | `surf`, `kite` ou `windsurf` | accueil |
-| `spot` | identifiant d'un spot de `src/ui/spots.ts` | accueil, conditions |
+| `spot` | identifiant d'un spot de `src/ui/spots.ts` | accueil |
 | `pseudo` | texte libre, `anonyme` par défaut | accueil |
 | `session-en-cours` | `id` de la session ouverte | session |
 | `figures-reussies` | tableau d'identifiants de figures réussies | figures |
@@ -51,17 +51,20 @@ Présentation au public : « déchets visibles et aspect de l'eau ». Une photo 
 | `derniere-session` | `{ id, fin }` (ISO), pour demander les symptômes 24 h après | session |
 | `symptomes-demandes` | ids déjà interrogés | accueil |
 | `mascotte` | `bavard`, `discret` ou `silence` | mascotte |
+| `carnet` | carnet personnel : tableau de `{ id, fin (ISO), min, sport, spot, delta }`, le plus récent d'abord, par `prefs.carnet()` et `prefs.ajouterCarnet()` | session |
+| `musee` | `{ idDePièce: nombre }`, par `src/ui/musee.ts` | session, musee |
+| `demo-sessions` | sessions du mode démo (quand l'API ne répond pas), par `src/ui/demo.ts` | api |
 
 Toujours lire et écrire `localStorage` dans un `try/catch`.
 
 ## Spots
 
-Liste commune dans `src/ui/spots.ts` (identifiant, nom, ville, lat, lon). Une zone qui a besoin d'un spot de plus le demande par la radio.
+Liste commune dans `src/ui/spots.ts` (identifiant, nom, ville, lat, lon, `fond` marin et `relief`). Une zone qui a besoin d'un spot de plus le demande par la radio.
 
 ## Météo et vagues
 
-Open-Meteo, gratuit et sans clé, appelé directement depuis le navigateur par la zone conditions :
-- vagues : `https://marine-api.open-meteo.com/v1/marine` (hauteur, période, direction de la houle) ;
+Open-Meteo, gratuit et sans clé, appelé directement depuis le navigateur par `src/ui/meteo.ts` :
+- vagues et marée : `https://marine-api.open-meteo.com/v1/marine` (hauteur, période, direction de la houle, température de l'eau, `sea_level_height_msl` pour le sens de la marée et l'heure de la prochaine pleine ou basse mer, estimation) ;
 - vent et pluie : `https://api.open-meteo.com/v1/forecast` (vent, rafales, précipitations, `past_days=2` pour l'alerte pluie).
 
 Selon le sport : surf, la houle d'abord ; kite et windsurf, le vent d'abord.

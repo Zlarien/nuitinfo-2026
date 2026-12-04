@@ -80,7 +80,7 @@ function plageSvg(score: number, rand: () => number) {
 }
 
 const PSEUDOS = ['Maïa', 'Tom64', 'Lou', 'kitefan', 'Nathan', 'Zoé', 'vagues_40', 'Inès', 'Paul', 'Chloé']
-const PRODUITS = ['crème solaire', 'parfum', 'crème hydratante', 'maquillage', 'essence (moteur)', 'cigarette']
+const PRODUITS = ['crème solaire', 'parfum / déodorant', 'crème hydratante', 'maquillage', 'essence (moteur)', 'cigarette', 'engrais / pesticides', 'peintures']
 const SYMPTOMES = ['Otite', 'Gastro', 'Irritation de la peau', 'Yeux irrités']
 const NOTES = ['', '', 'Beaucoup de petits plastiques après la tempête.', 'Eau claire, belle session.', 'Mousse blanche près de l\'embouchure.']
 

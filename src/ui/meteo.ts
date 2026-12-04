@@ -55,7 +55,16 @@ export type Creneau = {
   rafales: number | null
   dir: number | null
 }
-export type Donnees = { maintenant: Creneau; eau: number | null; air: number | null; pluie48: number; prochains: Creneau[] }
+/** Marée estimée : sens actuel, et heure de la prochaine pleine mer (si montante) ou basse mer (si descendante). */
+export type Maree = { montante: boolean; prochaine: string | null }
+export type Donnees = {
+  maintenant: Creneau
+  eau: number | null
+  air: number | null
+  pluie48: number
+  prochains: Creneau[]
+  maree: Maree | null
+}
 type SerieHeure = { time: string[] } & Record<string, (number | null)[] | string[]>
 
 const num = (n: unknown) => (typeof n === 'number' ? n : null)
@@ -66,11 +75,27 @@ function heureParis(): string {
   return t.slice(0, 10) + 'T' + t.slice(11, 13) + ':00'
 }
 
+/** Sens de la marée à l'heure j et heure du prochain renversement, d'après le niveau de la mer heure par heure. */
+export function lireMaree(mer: SerieHeure, j: number): Maree | null {
+  const n = (i: number) => val(mer, 'sea_level_height_msl', i)
+  const a = n(j)
+  const b = n(j + 1)
+  if (a === null || b === null) return null
+  const montante = b > a
+  for (let k = j + 1; k + 1 < mer.time.length; k++) {
+    const x = n(k)
+    const y = n(k + 1)
+    if (x === null || y === null) break
+    if (y > x !== montante) return { montante, prochaine: mer.time[k] }
+  }
+  return { montante, prochaine: null }
+}
+
 export async function charger(lat: number, lon: number, signal: AbortSignal): Promise<Donnees> {
   const base = `latitude=${lat}&longitude=${lon}&timezone=Europe%2FParis`
   const [rm, rv] = await Promise.all([
     fetch(
-      `https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=2&hourly=wave_height,wave_period,wave_direction,swell_wave_height,sea_surface_temperature`,
+      `https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=2&hourly=wave_height,wave_period,wave_direction,swell_wave_height,sea_surface_temperature,sea_level_height_msl`,
       { signal },
     ),
     fetch(
@@ -108,6 +133,7 @@ export async function charger(lat: number, lon: number, signal: AbortSignal): Pr
   for (let k = 3; k <= 24 && i0 + k < vent.time.length; k += 3) prochains.push(creneau(i0 + k))
 
   return {
+    maree: mer && jNow !== undefined ? lireMaree(mer, jNow) : null,
     maintenant: creneau(i0),
     eau: mer && jNow !== undefined ? val(mer, 'sea_surface_temperature', jNow) : null,
     air: val(vent, 'temperature_2m', i0),
