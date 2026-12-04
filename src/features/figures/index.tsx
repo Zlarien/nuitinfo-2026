@@ -109,27 +109,27 @@ export default function Figures() {
     <div className="space-y-6">
       <section>
         <h1 className="titre">Tes figures</h1>
-        <p className="mt-2 text-lg">Coche celles que tu as réussies, Écume te dit lesquelles ont leur chance aujourd’hui.</p>
+        <p className="mt-2 text-lg text-abysse/80">Coche celles que tu as réussies, Écume te dit lesquelles ont leur chance aujourd’hui.</p>
       </section>
 
-      <section className="card space-y-3" aria-labelledby="score-titre">
-        <p className="text-sm font-semibold text-abysse/70">Ton titre</p>
-        <h2 id="score-titre" className="text-or-1 font-display font-black leading-tight">{titre(n)}</h2>
+      <section className="space-y-3 rounded-[1.75rem] bg-abysse p-5 text-white shadow-flottant" aria-labelledby="score-titre">
+        <p className="text-sm font-semibold uppercase tracking-wide text-white/80">Ton titre</p>
+        <h2 id="score-titre" className="text-or-1 font-display font-black leading-tight text-balance">{titre(n)}</h2>
         <div
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={TOTAL}
           aria-valuenow={n}
           aria-label="Figures réussies"
-          className="h-4 overflow-hidden rounded-full bg-ocean/10"
+          className="h-4 overflow-hidden rounded-full bg-white/20"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-ocean to-lagon transition-[width] duration-500 motion-reduce:transition-none"
+            className="h-full rounded-full bg-gradient-to-r from-vague to-lagon transition-[width] duration-500 motion-reduce:transition-none"
             style={{ width: `${(n / TOTAL) * 100}%` }}
           />
         </div>
-        <p className="font-semibold">{n} {n > 1 ? 'figures' : 'figure'} sur {TOTAL}</p>
-        <p role="status" aria-live="polite" className="min-h-6 font-semibold text-algue">
+        <p className="font-semibold tabular-nums">{n} {n > 1 ? 'figures' : 'figure'} sur {TOTAL}</p>
+        <p role="status" aria-live="polite" className="min-h-6 font-semibold text-white">
           {message && <span key={message} className="inline-block animate-apparait">{message}</span>}
         </p>
       </section>
@@ -161,7 +161,7 @@ export default function Figures() {
               const v = m ? faisable(fig, m) : null
               const fait = reussies.includes(fig.id)
               return (
-                <li key={fig.id} className="card group flex flex-col gap-4 p-6">
+                <li key={fig.id} className={`card group flex flex-col gap-4 p-6 ${fait ? 'ring-2 ring-algue' : ''}`}>
                   <div className="flex items-start gap-4">
                     <Pictogramme trace={fig.trace} />
                     <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export default function Figures() {
                     </div>
                     {v && <span className={`${BADGES[v].classe} shrink-0 whitespace-nowrap`}>{BADGES[v].texte}</span>}
                   </div>
-                  <p>{fig.comment}</p>
+                  <p className="text-abysse/90">{fig.comment}</p>
                   <p className="text-sm italic text-abysse/70">{fig.humour}</p>
                   <button
                     type="button"

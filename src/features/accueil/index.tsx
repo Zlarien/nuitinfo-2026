@@ -183,9 +183,9 @@ function Visite() {
   const reste = ETAPES.filter((e) => !faite(e.to)).length
 
   return (
-    <section className="card space-y-3" aria-labelledby="visite-titre">
+    <section className="card space-y-3 !shadow-none ring-1 ring-abysse/10" aria-labelledby="visite-titre">
       <div>
-        <h2 id="visite-titre" className="sous-titre">Découvrir Écume en 2 minutes</h2>
+        <h2 id="visite-titre" className="sous-titre !text-lg">Découvrir Écume en 2 minutes</h2>
         <p className="text-abysse/80">
           {reste ? 'Trois étapes, dans cet ordre. Sans compte, sans installation.' : 'Tu as tout vu. Merci pour la visite !'}
         </p>
@@ -263,7 +263,7 @@ export default function Accueil() {
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <section
         aria-labelledby="spot-titre"
         className="relative -mx-5 -mt-5 flex h-[61.8svh] max-h-[36rem] min-h-[27rem] flex-col justify-end overflow-hidden rounded-b-[2.25rem] bg-linear-to-b from-[#2473d9] from-0% via-[#bde0f7] via-38% to-abysse to-75% text-white sm:mx-0 sm:mt-0 sm:rounded-[2.25rem]"
@@ -297,8 +297,8 @@ export default function Accueil() {
           </div>
           <div aria-live="polite" className="min-h-14">
             {v ? (
-              <p key={`${spot.id}-${sport}`} className="animate-apparait text-lg leading-snug font-semibold">
-                <span className={`${BADGE[v.niveau]} mr-2 align-middle`}>{v.badge}</span>
+              <p key={`${spot.id}-${sport}`} className="animate-apparait font-display text-[1.375rem] leading-snug font-bold">
+                <span className={`${BADGE[v.niveau]} mr-2 align-middle !px-4 !py-1.5 !text-base`}>{v.badge}</span>
                 {v.phrase}
               </p>
             ) : erreur ? (
@@ -333,7 +333,7 @@ export default function Accueil() {
       {cible ? <CarteSymptomes cible={cible} onFini={() => setCible(null)} /> : null}
 
       <section className="space-y-2 text-center">
-        <Link to="/session" viewTransition className="btn btn-primary !min-h-15 w-full !text-xl">
+        <Link to="/session" viewTransition className="btn btn-primary !min-h-16 w-full !text-xl !shadow-[0_14px_30px_-10px_rgb(3_105_161/0.8)]">
           Je me mets à l'eau
         </Link>
         <p className="text-abysse/80">Une photo de la plage avant, une après. Surfrider s'occupe du reste.</p>
@@ -342,7 +342,7 @@ export default function Accueil() {
       <Visite />
 
       <section className="space-y-3" aria-labelledby="choix-titre">
-        <h2 id="choix-titre" className="sous-titre">Ton sport, ton spot</h2>
+        <h2 id="choix-titre" className="sous-titre !text-lg">Ton sport, ton spot</h2>
         <div role="group" aria-label="Ton sport" className="flex rounded-full bg-abysse/6 p-1">
           {(Object.keys(SPORT_LABELS) as Sport[]).map((s) => (
             <button
@@ -379,7 +379,7 @@ export default function Accueil() {
 
       {data && data.prochains.length ? (
         <section className="space-y-3" aria-labelledby="heures-titre">
-          <h2 id="heures-titre" className="sous-titre">Les prochaines heures</h2>
+          <h2 id="heures-titre" className="sous-titre !text-lg">Les prochaines heures</h2>
           <ul className="rangee" tabIndex={0} aria-labelledby="heures-titre">
             {data.prochains.map((c) => (
               <Heure key={c.heure} c={c} sport={sport} />
@@ -388,8 +388,8 @@ export default function Accueil() {
         </section>
       ) : null}
 
-      <section className="card space-y-2">
-        <label htmlFor="pseudo" className="sous-titre block">Ton nom de waterman</label>
+      <section className="space-y-2 border-t border-abysse/10 pt-6">
+        <label htmlFor="pseudo" className="block font-display text-base font-bold">Ton nom de waterman</label>
         <p className="text-abysse/80">Facultatif, et sans compte. Il signe tes sessions pour Surfrider.</p>
         <input
           id="pseudo"

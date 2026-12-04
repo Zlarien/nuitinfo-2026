@@ -38,6 +38,8 @@ const STEP_NAMES: Record<Step, string> = {
   result: 'Étape 5 sur 5 : résultat',
 }
 
+const STEP_NUM: Record<Step, number> = { loading: 0, ready: 1, before: 2, water: 3, after: 4, result: 5 }
+
 export default function SessionPage() {
   const [step, setStep] = useState<Step>(() => (prefs.currentSession() ? 'loading' : 'ready'))
   const [session, setSession] = useState<Session | null>(null)
@@ -137,6 +139,16 @@ export default function SessionPage() {
       <h1 ref={titre} tabIndex={-1} className="titre outline-none">Ma session</h1>
       {step !== 'loading' ? <MeteoBandeau data={meteo} erreur={meteoErreur} /> : null}
       <p className="sr-only" aria-live="polite">{STEP_NAMES[step]}</p>
+      {step !== 'loading' ? (
+        <div aria-hidden="true" className="-mt-2 space-y-2">
+          <p className="text-sm font-semibold uppercase tracking-wide text-abysse/80">Étape {STEP_NUM[step]} / 5</p>
+          <div className="flex gap-1.5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= STEP_NUM[step] ? 'bg-ocean' : 'bg-abysse/15'}`} />
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {step === 'loading' ? <p role="status" className="text-lg">Chargement…</p> : null}
 
@@ -180,7 +192,7 @@ export default function SessionPage() {
       ) : null}
 
       {step === 'water' && session ? (
-        <section className="space-y-5 text-center" aria-labelledby="eau">
+        <section className="space-y-6 text-center" aria-labelledby="eau">
           <h2 id="eau" className="sous-titre">Tu es dans l'eau</h2>
           <Eau photo={session.photos.find((x) => x.kind === 'before')} temps={clock(now - new Date(session.started_at).getTime())} meteo={meteo} />
           <p className="text-lg text-abysse/80">Profite de la vague, on garde le compte. Pense à regarder où tu mets les pieds en sortant.</p>
@@ -285,7 +297,7 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
   return (
     <section className="space-y-6" aria-labelledby="resultat">
       <div>
-        <h2 id="resultat" className="sous-titre">Ta session est terminée</h2>
+        <h2 id="resultat" className="titre">Ta session est terminée</h2>
         <p className="mt-1 text-lg text-abysse/80">
           {SPORT_LABELS[session.sport]} à {session.spot}
           {duration === null ? '' : duration < 1 ? ", moins d'une minute dans l'eau" : `, ${duration} min dans l'eau`}.
@@ -297,18 +309,18 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
         <p className="text-center text-sm text-abysse/80">Glisse pour passer de l'avant à l'après.</p>
       ) : null}
 
-      <div className="space-y-2">
+      <div className="card space-y-2">
         {verdict && c ? (
           <>
             <p>
               <span className={verdict.badge}>{verdict.title}</span>
             </p>
-            <p className="text-or-2 font-display font-black leading-none tabular-nums">
+            <p className="font-display text-[4rem] font-black leading-none tabular-nums">
               {c.score_delta > 0 ? '+' : ''}
               {Math.round(c.score_delta)}
               <span className="ml-2 text-xl font-bold">{Math.abs(Math.round(c.score_delta)) >= 2 ? 'points' : 'point'}</span>
             </p>
-            <p className="text-lg">{verdict.text}</p>
+            <p className="text-lg font-medium">{verdict.text}</p>
           </>
         ) : (
           <p className="text-lg">Il faut les deux photos pour comparer. La prochaine fois, on les prend toutes les deux.</p>

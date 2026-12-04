@@ -197,7 +197,7 @@ function Contenu({ sessions }: { sessions: Session[] }) {
         <h2 id="chiffres" className="sous-titre">Chiffres clés</h2>
         <ul className="rangee" tabIndex={0} aria-labelledby="chiffres">
           {tiles.map(([v, l]) => (
-            <li key={l} className="card min-w-40 shrink-0 snap-start">
+            <li key={l} className="card min-w-44 shrink-0 snap-start">
               <p className="text-or-2 font-display font-black tabular-nums leading-none text-ocean">{v}</p>
               <p className="mt-2 text-sm text-abysse/80">{l}</p>
             </li>
@@ -205,8 +205,8 @@ function Contenu({ sessions }: { sessions: Session[] }) {
         </ul>
       </section>
 
-      <section className="space-y-3">
-        <p className="text-center">Toutes les sessions, prêtes pour le tableur de l'association.</p>
+      <section className="card space-y-3 text-center">
+        <p>Toutes les sessions, prêtes pour le tableur de l'association.</p>
         <a href={api.exportCsvUrl()} download="ecume-sessions.csv" className="btn btn-primary w-full">
           Exporter en CSV pour Surfrider
         </a>
@@ -225,7 +225,11 @@ function Contenu({ sessions }: { sessions: Session[] }) {
         </ul>
         <p className="text-sm text-abysse/70">Plus le point est gros, plus il y a de sessions.</p>
 
-        <h3 className="font-display font-bold">Détail par spot</h3>
+        <details className="group rounded-2xl bg-abysse/5 px-4">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-display font-bold">
+          <h3>Détail par spot</h3>
+          <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
         <ul className="divide-y divide-abysse/10 sm:hidden">
           {st.bySpot.map((b) => (
             <li key={b.spot} className="space-y-1.5 py-3">
@@ -261,6 +265,7 @@ function Contenu({ sessions }: { sessions: Session[] }) {
             </tbody>
           </table>
         </div>
+        </details>
       </section>
 
       <section aria-labelledby="sports" className="card space-y-4">

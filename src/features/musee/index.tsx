@@ -45,20 +45,20 @@ export default function Musee() {
 
   return (
     <div className="space-y-6" onKeyDown={echap}>
-      <header className="space-y-3">
+      <header className="space-y-3 text-balance">
         <h1 className="titre">Le musée de la laisse de mer</h1>
         <p className="text-lg text-abysse/80">
           Chaque déchet que tu ramasses sur le sable entre ici, au lieu de traîner des années dans l’océan. La laisse de mer, c’est la ligne d’algues et de déchets que la marée dépose sur le sable.
         </p>
       </header>
 
-      <section aria-label="Ta collection" aria-live="polite" className="card">
-        <p className="text-or-2 font-display leading-none font-black text-ocean tabular-nums">{total}</p>
+      <section aria-label="Ta collection" aria-live="polite" className="rounded-[1.75rem] bg-abysse p-5 text-white shadow-flottant">
+        <p className="text-or-2 font-display leading-none font-black text-white tabular-nums">{total}</p>
         <p className="mt-2 font-semibold">{total === 1 ? 'déchet sorti de l’océan' : 'déchets sortis de l’océan'}</p>
-        <p className="text-abysse/80">
+        <p className="text-white/85">
           {distinctes} {distinctes > 1 ? 'pièces' : 'pièce'} sur {PIECES.length} dans ta collection
         </p>
-        {total === 0 && <p className="mt-3 text-abysse/80">Ouvre une vitrine pour découvrir sa pièce.</p>}
+        {total === 0 && <p className="mt-3 text-white/85">Ouvre une vitrine pour découvrir sa pièce.</p>}
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

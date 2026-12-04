@@ -111,7 +111,7 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
   return (
     <section className="space-y-5" aria-labelledby={`photo-${kind}-titre`}>
       <div>
-        <h2 id={`photo-${kind}-titre`} className="sous-titre">{title}</h2>
+        <h2 id={`photo-${kind}-titre`} className="font-display text-[1.75rem] font-black leading-tight tracking-[-0.02em]">{title}</h2>
         <p className="mt-1 text-lg text-abysse/80">{intro}</p>
       </div>
 
@@ -198,7 +198,7 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
       ) : null}
 
       {photo && note && !analysing && shownUrl ? (
-        <div className="animate-apparait flex items-center gap-4">
+        <div className="animate-apparait card flex items-center gap-4">
           <p className="text-or-2 font-display font-black leading-none tabular-nums">{Math.round(photo.pollution_score)}</p>
           <div className="space-y-1">
             <span className={note.badge}>{note.text}</span>
