@@ -12,9 +12,9 @@ Une appli web pour surfeurs, kitesurfeurs et windsurfeurs. Sur la plage, elle do
 | **Figures** | Les figures de surf, kite et windsurf, avec celles qui sont faisables aujourd'hui d'après la météo, et un titre qui évolue quand tu les réussis. |
 | **Session** (bouton central) | La plage en photo avant et après, avec la caméra en direct et un viseur en réalité augmentée (houle, vent, horizon), l'analyse, le comparateur avant/après à faire glisser, puis la fiche pour Surfrider en 20 secondes (déchets, aspect de l'eau, fréquentation, produits). Ton carnet de glisse garde tes sessions, ton temps dans l'eau et tes semaines d'affilée. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
 | **Musée** | Le musée de la laisse de mer : chaque déchet ramassé devient une pièce de collection avec son cartel et sa durée de vie dans l'océan. |
-| **Impact** | Ce que Surfrider reçoit : chiffres clés, carte des spots, sessions, symptômes déclarés, export CSV. |
+| **Impact** | Ce que Surfrider reçoit : chiffres clés, carte des spots, fréquentation, produits utilisés, aspect de l'eau, déchets vus, symptômes déclarés, sessions, export CSV. |
 
-Bernard, le bernard-l'ermite logé dans un bouchon, donne des conseils sur chaque page (réglable : bavard, discret ou silence).
+Bernard, le bernard-l'ermite logé dans un bouchon, donne des conseils sur chaque page (réglable : bavard, discret, silence, et un « mode 1997 » volontairement pénible, pour rire). Après une session, « Partager ma session » la montre aux copains.
 
 Si l'API n'est pas joignable, le site passe tout seul en **mode démo** : tout fonctionne, les sessions restent dans le navigateur. Paramètres de démonstration : `#/?pluie=1` (alerte santé), `#/?heure=17` (ciel du soir), `#/?symptomes=1`, `?demo=1`.
 

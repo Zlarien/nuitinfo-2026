@@ -69,13 +69,16 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
     ]
       .filter(Boolean)
       .join('. ')
+    // Compteurs jamais touchés : « non renseigné », pas zéro, pour ne pas fausser les moyennes de Surfrider.
+    const compte = Object.keys(v.n).length > 0
+    const n = (k: string) => (compte ? (v.n[k] ?? 0) : null)
     try {
       await api.updateSession(sessionId, {
-        swimmers: v.n.swimmers ?? 0,
-        practitioners: v.n.practitioners ?? 0,
-        boats_fishing: v.n.boats_fishing ?? 0,
-        boats_leisure: v.n.boats_leisure ?? 0,
-        boats_sail: v.n.boats_sail ?? 0,
+        swimmers: n('swimmers'),
+        practitioners: n('practitioners'),
+        boats_fishing: n('boats_fishing'),
+        boats_leisure: n('boats_leisure'),
+        boats_sail: n('boats_sail'),
         products: v.produits,
         ...(notes ? { notes } : {}),
       })

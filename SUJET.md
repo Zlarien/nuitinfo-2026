@@ -27,7 +27,7 @@ Le juré visite le site vendredi matin, seul, sans compte. Tout marche même san
 2. **Bouton central, « Je me mets à l'eau »** : caméra en direct avec viseur en réalité augmentée, ou « Essayer avec une plage d'exemple ». Analyse en quelques secondes, score affiché.
 3. **« Je sors »** : seconde photo, comparateur avant/après à faire glisser, durée calculée, puis la fiche pour Surfrider en 20 secondes (déchets vus, aspect de l'eau, fréquentation, produits). En revenant sur le bouton central, il retrouve son carnet de glisse : sessions, temps dans l'eau, semaines d'affilée.
 4. **Musée** : les déchets ramassés deviennent des pièces de collection, avec cartel et durée de vie dans l'océan.
-5. **Impact** : carte des spots, chiffres, sessions, export CSV pour Surfrider.
+5. **Impact** : carte des spots, chiffres, ce que les pratiquants observent (fréquentation, produits utilisés, aspect de l'eau, déchets vus), symptômes, sessions, export CSV pour Surfrider.
 
 ## Le moment fort
 
@@ -53,4 +53,6 @@ Stats personnelles et série, symptômes déclarés à la session suivante, mode
 
 ## Rendu du sujet national
 
-À remplir : URL publique, dépôt des sources, document demandé, heure limite (fin de nuit 08h01).
+- URL publique : https://nuitinfo-2026.vercel.app (mode démo automatique tant que l'API n'est pas hébergée).
+- Dépôt des sources : https://github.com/Zlarien/nuitinfo-2026
+- Document demandé et dépôt sur nuitdelinfo.com : à faire par l'équipe avant 08h01.

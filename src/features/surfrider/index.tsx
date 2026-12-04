@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, type Session, type Sport } from '../../ui/api'
 import { SPORT_LABELS } from '../../ui/prefs'
 import { SPOTS } from '../../ui/spots'
-import { computeStats, type SpotStat } from './stats'
+import { computeStats, type Compte, type SpotStat } from './stats'
 
 export const meta = { path: '/surfrider', label: 'Impact', order: 4 }
 
@@ -159,6 +159,26 @@ export default function Surfrider() {
   )
 }
 
+/** Étiquettes avec leur nombre de sessions, de la plus citée à la moins citée. */
+function Pastilles({ items, vide, alerte = false }: { items: Compte[]; vide: string; alerte?: boolean }) {
+  if (!items.length) return <p>{vide}</p>
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {items.map((x) => (
+        <li
+          key={x.label}
+          className={`inline-flex items-center gap-2 rounded-full py-1 pr-1 pl-3 text-sm font-semibold ${alerte ? 'bg-corail/10 text-corail' : 'bg-ocean/10 text-ocean'}`}
+        >
+          {x.label[0].toUpperCase() + x.label.slice(1)}
+          <span className={`rounded-full px-2 py-0.5 text-white tabular-nums ${alerte ? 'bg-corail' : 'bg-ocean'}`}>
+            {x.count}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Contenu({ sessions }: { sessions: Session[] }) {
   const st = computeStats(sessions)
   const maxSport = Math.max(1, ...Object.values(st.bySport))
@@ -260,18 +280,36 @@ function Contenu({ sessions }: { sessions: Session[] }) {
           ))}
         </ul>
         <h3 className="font-display font-bold">Symptômes déclarés</h3>
-        {st.symptoms.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {st.symptoms.map((x) => (
-              <li key={x.label} className="inline-flex items-center gap-2 rounded-full bg-corail/10 py-1 pl-3 pr-1 text-sm font-semibold text-corail">
-                {x.label}
-                <span className="rounded-full bg-corail px-2 py-0.5 tabular-nums text-white">{x.count}</span>
-              </li>
+        <Pastilles items={st.symptoms} vide="Aucun symptôme déclaré pour l'instant." alerte />
+      </section>
+
+      <section aria-labelledby="observations" className="card space-y-4">
+        <div>
+          <h2 id="observations" className="sous-titre">Ce que les pratiquants observent</h2>
+          <p className="mt-1 text-abysse/80">
+            La fiche de fin de session, remplie en 20 secondes : de quoi croiser fréquentation, produits et état de
+            l'eau.
+          </p>
+        </div>
+        <h3 className="font-display font-bold">Autour d'eux, en moyenne par session</h3>
+        {st.crowd.length ? (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+            {st.crowd.map((x) => (
+              <div key={x.label} className="flex flex-col-reverse">
+                <dt className="text-sm text-abysse/80">{x.label}</dt>
+                <dd className="font-display text-xl font-black tabular-nums">{x.avg.toLocaleString('fr-FR')}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         ) : (
-          <p>Aucun symptôme déclaré pour l'instant.</p>
+          <p>Aucune fréquentation déclarée pour l'instant.</p>
         )}
+        <h3 className="font-display font-bold">Produits utilisés dans la journée</h3>
+        <Pastilles items={st.products} vide="Aucun produit déclaré pour l'instant." />
+        <h3 className="font-display font-bold">Aspect de l'eau</h3>
+        <Pastilles items={st.water} vide="Aucune observation de l'eau pour l'instant." alerte />
+        <h3 className="font-display font-bold">Déchets vus sur le sable</h3>
+        <Pastilles items={st.waste} vide="Aucun déchet signalé pour l'instant." alerte />
       </section>
 
       <section aria-labelledby="dernieres" className="space-y-3">
