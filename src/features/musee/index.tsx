@@ -109,7 +109,7 @@ function Cartel({ id, onRamasser }: { id: string; onRamasser: (id: string) => vo
   return (
     <section id={`cartel-${p.id}`} aria-label={`Cartel : ${p.nom}`} className="card animate-apparait col-span-full space-y-3">
       <h2 className="sous-titre">{p.nom}</h2>
-      <p className="border-l-4 border-ocean pl-3 italic">{p.cartel}</p>
+      <p className="text-lg leading-snug italic text-abysse/85">{p.cartel}</p>
       <p className="rounded-2xl bg-sable px-4 py-3">
         Durée d’exposition prévue dans l’océan : <strong className="font-display text-lg">{p.duree}</strong>
       </p>

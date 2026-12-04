@@ -220,25 +220,25 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
   let verdict: { badge: string; title: string; text: string } | null = null
   if (c) {
     const d = c.waste_delta
-    const wasteTxt =
-      d > 0 ? `${plural(d, 'déchet')} de plus` : d < 0 ? `${plural(-d, 'déchet')} de moins` : 'autant de déchets'
+    // Le décompte ne s'affiche que s'il a changé : sinon il contredirait le score (aspect de l'eau et du sable).
+    const wasteTxt = d > 0 ? ` (${plural(d, 'déchet')} de plus)` : d < 0 ? ` (${plural(-d, 'déchet')} de moins)` : ''
     if (c.score_delta >= 5) {
       verdict = {
         badge: 'badge-danger',
         title: 'Plage plus sale',
-        text: `La plage a l'air plus sale qu'à ton arrivée (${wasteTxt}). Un petit ramassage avant de partir ?`,
+        text: `La plage a l'air plus sale qu'à ton arrivée${wasteTxt}. Un petit ramassage avant de partir ?`,
       }
     } else if (c.score_delta <= -5) {
       verdict = {
         badge: 'badge-ok',
         title: 'Plage plus propre',
-        text: `Bravo, la plage a l'air plus propre qu'à ton arrivée (${wasteTxt}). Tu y es peut-être pour quelque chose.`,
+        text: `Bravo, la plage a l'air plus propre qu'à ton arrivée${wasteTxt}. Tu y es peut-être pour quelque chose.`,
       }
     } else {
       verdict = {
         badge: 'badge-neutre',
         title: 'Plage pareille',
-        text: `Pas de vrai changement entre tes deux photos (${wasteTxt}). La plage est restée comme tu l'as trouvée.`,
+        text: `Pas de vrai changement entre tes deux photos${wasteTxt}. La plage est restée comme tu l'as trouvée.`,
       }
     }
   }

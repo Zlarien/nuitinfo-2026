@@ -40,7 +40,7 @@ export type Session = {
   comparison: { waste_delta: number; score_delta: number } | null
 }
 
-// Mode démo de secours : si /api/health/ ne répond pas {ok:true} en 3 s (ou ?demo=1), les sessions
+// Mode démo de secours : si /api/health/ ne répond pas {ok:true} en 8 s (ou ?demo=1), les sessions
 // vivent dans le navigateur (src/ui/demo.ts). Détection unique pour toute la visite.
 let demo = false
 let detection: Promise<boolean> | null = null
@@ -49,7 +49,7 @@ export function detectDemo(): Promise<boolean> {
   detection ??= (async () => {
     if (/[?&]demo=1(?![0-9])/.test(location.search + location.hash)) return (demo = true)
     try {
-      const r = await fetch(BASE + '/api/health/', { signal: AbortSignal.timeout(3000) })
+      const r = await fetch(BASE + '/api/health/', { signal: AbortSignal.timeout(8000) })
       demo = !((await r.json()) as { ok?: boolean }).ok
     } catch {
       demo = true
