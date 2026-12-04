@@ -43,7 +43,9 @@ function bouteille(ctx: CanvasRenderingContext2D, x: number, y: number, a: numbe
   ctx.strokeStyle = 'rgba(20,30,40,.55)'
   ctx.lineWidth = 4
   ctx.beginPath()
-  ctx.roundRect(-70, -26, 120, 52, 20)
+  // roundRect manque avant Safari 16 : un rectangle droit fait l'affaire.
+  if (ctx.roundRect) ctx.roundRect(-70, -26, 120, 52, 20)
+  else ctx.rect(-70, -26, 120, 52)
   ctx.fill()
   ctx.stroke()
   ctx.fillRect(48, -12, 30, 24)

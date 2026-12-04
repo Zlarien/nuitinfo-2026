@@ -37,7 +37,7 @@ export const prefs = {
   carnet: (): Sortie[] => {
     try {
       const v = JSON.parse(read('carnet') ?? '[]')
-      return Array.isArray(v) ? v : []
+      return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'number' && typeof x.fin === 'string') : []
     } catch {
       return []
     }

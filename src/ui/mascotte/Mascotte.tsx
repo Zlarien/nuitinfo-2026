@@ -55,8 +55,10 @@ export default function Mascotte() {
   }
 
   const fermer = useCallback(() => {
+    // Le focus ne revient à Bernard que s'il était dans la bulle : Échap ne le vole pas au reste de la page.
+    const dedans = zoneBulle.current?.contains(document.activeElement)
     setBulle(null)
-    bouton.current?.focus()
+    if (dedans) bouton.current?.focus()
   }, [])
 
   // (1) un conseil par page et par visite
@@ -143,7 +145,7 @@ export default function Mascotte() {
       <button
         type="button"
         onClick={() => setMode('bavard')}
-        className={`fixed right-3 bottom-[4.6rem] z-40 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ocean shadow ring-1 ring-abysse/20 hover:bg-ecume ${FOCUS}`}
+        className={`fixed right-3 bottom-[4.6rem] z-40 min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-ocean shadow ring-1 ring-abysse/20 hover:bg-ecume ${FOCUS}`}
       >
         Rappeler Bernard
       </button>
@@ -157,7 +159,7 @@ export default function Mascotte() {
     <div className="pointer-events-none fixed right-3 bottom-[4.6rem] z-40 flex flex-col items-end gap-2 sm:right-4">
       <style>{'@keyframes bernard-balance{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}'}</style>
       <div role="status" aria-live="polite" className="sr-only">
-        {bulle?.texte}
+        {bulle?.type === 'dodo' ? '' : bulle?.texte}
       </div>
       {bulle && (
         <div
@@ -171,13 +173,13 @@ export default function Mascotte() {
             <fieldset className="mt-2 border-t border-abysse/10 pt-2">
               <legend className="font-semibold text-abysse/80">Bernard est…</legend>
               {MODES.map((m) => (
-                <label key={m.id} className="flex min-h-8 items-center gap-2">
+                <label key={m.id} className="flex min-h-11 items-center gap-2">
                   <input
                     type="radio"
                     name="mascotte-mode"
                     checked={mode === m.id}
                     onChange={() => setMode(m.id)}
-                    className={`size-4 accent-ocean ${FOCUS}`}
+                    className={`size-5 accent-ocean ${FOCUS}`}
                   />
                   {m.label}
                 </label>
@@ -188,7 +190,7 @@ export default function Mascotte() {
             <button
               type="button"
               onClick={fermer}
-              className={`min-h-9 rounded-xl border-2 border-ocean px-3 font-semibold text-ocean hover:bg-ecume ${FOCUS}`}
+              className={`min-h-11 rounded-xl border-2 border-ocean px-3 font-semibold text-ocean hover:bg-ecume ${FOCUS}`}
             >
               Fermer
             </button>
@@ -199,7 +201,7 @@ export default function Mascotte() {
                   setMode('bavard')
                   setBulle({ texte: 'Ouf. Je redeviens fréquentable.', type: 'info' })
                 }}
-                className={`min-h-9 rounded-xl px-2 font-semibold text-ocean underline hover:bg-ecume ${FOCUS}`}
+                className={`min-h-11 rounded-xl px-2 font-semibold text-ocean underline hover:bg-ecume ${FOCUS}`}
               >
                 Quitter le mode 1997
               </button>
@@ -207,7 +209,7 @@ export default function Mascotte() {
               <button
                 type="button"
                 onClick={() => setBulle({ ...bulle, reglages: true })}
-                className={`min-h-9 rounded-xl px-2 font-semibold text-ocean underline hover:bg-ecume ${FOCUS}`}
+                className={`min-h-11 rounded-xl px-2 font-semibold text-ocean underline hover:bg-ecume ${FOCUS}`}
               >
                 ⚙ Réglages
               </button>

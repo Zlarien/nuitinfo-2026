@@ -24,9 +24,9 @@ const W = 130
 const H = (LAT0 - 43.2) * SCALE
 const land = `M${coastPts.map((p) => p.join(',')).join(' L')} L${W},${coastPts[coastPts.length - 1][1]} L${W},${coastPts[0][1]} Z`
 
-const scoreColor = (s: number | null) => (s === null ? '#6b7280' : s < 30 ? '#136b3a' : s <= 60 ? '#b4410e' : '#a51d1d')
+const scoreColor = (s: number | null) => (s === null ? '#6b7280' : s < 30 ? '#136b3a' : s < 60 ? '#b4410e' : '#a51d1d')
 const scoreWord = (s: number | null) =>
-  s === null ? 'sans donnée' : s < 30 ? 'plutôt propre' : s <= 60 ? 'à surveiller' : 'très chargé'
+  s === null ? 'sans donnée' : s < 30 ? 'plutôt propre' : s < 60 ? 'à surveiller' : 'très chargé'
 const fmtNum = (n: number | null) => (n === null ? 'n.c.' : n.toLocaleString('fr-FR'))
 const fmtDelta = (d: number | null) => (d === null ? 'n.c.' : `${d > 0 ? '+' : ''}${d.toLocaleString('fr-FR')} pts`)
 // Moins d'une heure : on affiche les minutes, sinon « 0 h ».
@@ -43,8 +43,8 @@ const GAUCHE = new Set(['Anglet'])
 
 function Evolution({ delta }: { delta: number | null }) {
   if (delta === null) return <span className="text-abysse/70">pas de comparaison</span>
-  if (delta > 5) return <span className="badge-danger">Plus chargée</span>
-  if (delta < -5) return <span className="badge-ok">Plus propre</span>
+  if (delta >= 5) return <span className="badge-danger">Plus sale</span>
+  if (delta <= -5) return <span className="badge-ok">Plus propre</span>
   return <span className="badge-neutre">Stable</span>
 }
 
@@ -175,7 +175,7 @@ function Contenu({ sessions }: { sessions: Session[] }) {
     <>
       <section aria-labelledby="chiffres" className="space-y-3">
         <h2 id="chiffres" className="sous-titre">Chiffres clés</h2>
-        <ul className="rangee">
+        <ul className="rangee" tabIndex={0} aria-labelledby="chiffres">
           {tiles.map(([v, l]) => (
             <li key={l} className="card min-w-40 shrink-0 snap-start">
               <p className="text-or-2 font-display font-black tabular-nums leading-none text-ocean">{v}</p>
@@ -187,7 +187,7 @@ function Contenu({ sessions }: { sessions: Session[] }) {
 
       <section className="space-y-3">
         <p className="text-center">Toutes les sessions, prêtes pour le tableur de l'association.</p>
-        <a href={api.exportCsvUrl()} download className="btn btn-primary w-full">
+        <a href={api.exportCsvUrl()} download="ecume-sessions.csv" className="btn btn-primary w-full">
           Exporter en CSV pour Surfrider
         </a>
       </section>

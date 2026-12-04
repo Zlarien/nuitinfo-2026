@@ -69,7 +69,7 @@ export function detections(p: Photo) {
   // « heuristique-couleur » est le nom de la méthode du serveur, pas une chose vue sur la photo.
   const textes = p.labels.filter((l) => !l.startsWith('heuristique')).slice(0, 3)
   if (!textes.length) {
-    if (p.waste_count > 0) textes.push(`déchets visibles : ${p.waste_count}`)
+    if (p.waste_count > 0) textes.push(`déchets estimés : ${p.waste_count}`)
     if (p.pollution_score >= 50) textes.push('eau : aspect trouble')
   }
   let h = Math.imul(p.id, 2654435761) >>> 0

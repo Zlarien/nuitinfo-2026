@@ -26,7 +26,7 @@ export const PIECES: Piece[] = [
     nom: 'Bouchon en plastique',
     duree: '100 à 1 000 ans',
     cartel: 'Habitat contemporain. Prêt longue durée de Bernard, notre gardien.',
-    fait: 'Petit et flottant, il est avalé par les oiseaux marins qui le prennent pour de la nourriture.',
+    fait: 'Petit et flottant, il peut être avalé par les oiseaux marins qui le prennent pour de la nourriture.',
   },
   {
     id: 'bouteille',
@@ -40,7 +40,7 @@ export const PIECES: Piece[] = [
     nom: 'Sac plastique',
     duree: '10 à 20 ans',
     cartel: "Installation flottante. Imitation de méduse si réussie que les tortues s'y trompent.",
-    fait: "Les tortues marines le confondent avec une méduse et s'étouffent avec.",
+    fait: "Les tortues marines le confondent souvent avec une méduse et peuvent s'étouffer avec.",
   },
   {
     id: 'filet',
@@ -54,7 +54,7 @@ export const PIECES: Piece[] = [
     nom: 'Canette en aluminium',
     duree: 'environ 200 ans',
     cartel: "Ready-made métallique. Recyclable à l'infini, sauf ici.",
-    fait: "L'aluminium se recycle sans fin : dans une poubelle de tri, elle redevient canette en quelques semaines.",
+    fait: "L'aluminium se recycle sans fin : dans une poubelle de tri, elle redevient canette en deux mois environ.",
   },
   {
     id: 'gobelet',

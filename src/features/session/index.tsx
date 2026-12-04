@@ -45,6 +45,14 @@ export default function SessionPage() {
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const retry = useRef<(() => void) | null>(null)
+  const titre = useRef<HTMLHeadingElement>(null)
+  const premiere = useRef(true)
+
+  // À chaque changement d'étape, le focus remonte au titre : clavier et lecteur d'écran repartent du haut.
+  useEffect(() => {
+    if (premiere.current) premiere.current = false
+    else if (step !== 'loading') titre.current?.focus()
+  }, [step])
 
   const sport = prefs.sport()
   const spot = prefs.spot()
@@ -86,7 +94,7 @@ export default function SessionPage() {
     try {
       await action()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Une erreur est survenue.')
+      setError(e instanceof Error ? e.message : "Ça n'a pas marché. Vérifie ta connexion puis réessaie.")
     } finally {
       setBusy(false)
     }
@@ -126,7 +134,7 @@ export default function SessionPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="titre">Ma session</h1>
+      <h1 ref={titre} tabIndex={-1} className="titre outline-none">Ma session</h1>
       {step !== 'loading' ? <MeteoBandeau data={meteo} erreur={meteoErreur} /> : null}
       <p className="sr-only" aria-live="polite">{STEP_NAMES[step]}</p>
 
@@ -208,7 +216,7 @@ export default function SessionPage() {
               delta: fin.comparison?.score_delta ?? null,
             })
             setStep('result')
-            crier('succes', "Session envoyée à Surfrider. Merci pour l'océan !")
+            crier('succes', "Session enregistrée. Merci pour l'océan !")
           }}
         />
       ) : null}
@@ -231,7 +239,7 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
   if (c) {
     const d = c.waste_delta
     // Le décompte ne s'affiche que s'il a changé : sinon il contredirait le score (aspect de l'eau et du sable).
-    const wasteTxt = d > 0 ? ` (${plural(d, 'déchet')} de plus)` : d < 0 ? ` (${plural(-d, 'déchet')} de moins)` : ''
+    const wasteTxt = d > 0 ? ` (environ ${plural(d, 'déchet')} de plus)` : d < 0 ? ` (environ ${plural(-d, 'déchet')} de moins)` : ''
     if (c.score_delta >= 5) {
       verdict = {
         badge: 'badge-danger',
@@ -280,7 +288,7 @@ function Result({ session, onReset }: { session: Session; onReset: () => void })
         <h2 id="resultat" className="sous-titre">Ta session est terminée</h2>
         <p className="mt-1 text-lg text-abysse/80">
           {SPORT_LABELS[session.sport]} à {session.spot}
-          {duration !== null ? `, ${duration} min dans l'eau` : ''}.
+          {duration === null ? '' : duration < 1 ? ", moins d'une minute dans l'eau" : `, ${duration} min dans l'eau`}.
         </p>
       </div>
 

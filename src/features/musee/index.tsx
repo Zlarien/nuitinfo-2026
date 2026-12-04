@@ -48,7 +48,7 @@ export default function Musee() {
       <header className="space-y-3">
         <h1 className="titre">Le musée de la laisse de mer</h1>
         <p className="text-lg text-abysse/80">
-          Chaque déchet que tu ramasses sur le sable entre ici, au lieu de rester 450 ans dans l’océan.
+          Chaque déchet que tu ramasses sur le sable entre ici, au lieu de traîner des années dans l’océan. La laisse de mer, c’est la ligne d’algues et de déchets que la marée dépose sur le sable.
         </p>
       </header>
 
@@ -89,7 +89,7 @@ export default function Musee() {
                   </span>
                 )}
               </button>
-              {i === finDeRangee && ouvert && <Cartel id={ouvert} onRamasser={ramasser} />}
+              {i === finDeRangee && ouvert && <Cartel key={ouvert} id={ouvert} onRamasser={ramasser} />}
             </Fragment>
           )
         })}
@@ -103,11 +103,16 @@ export default function Musee() {
   )
 }
 
+// Référence stable : le cartel prend le focus à l'ouverture, pas à chaque rendu.
+const focaliser = (el: HTMLElement | null) => {
+  el?.focus()
+}
+
 function Cartel({ id, onRamasser }: { id: string; onRamasser: (id: string) => void }) {
   const p = PIECES.find((x) => x.id === id)
   if (!p) return null
   return (
-    <section id={`cartel-${p.id}`} aria-label={`Cartel : ${p.nom}`} className="card animate-apparait col-span-full space-y-3">
+    <section ref={focaliser} tabIndex={-1} id={`cartel-${p.id}`} aria-label={`Cartel : ${p.nom}`} className="card animate-apparait col-span-full space-y-3">
       <h2 className="sous-titre">{p.nom}</h2>
       <p className="text-lg leading-snug italic text-abysse/85">{p.cartel}</p>
       <p className="rounded-2xl bg-sable px-4 py-3">

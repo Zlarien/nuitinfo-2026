@@ -19,8 +19,9 @@ type Props = {
 }
 
 export function scoreLabel(score: number): { text: string; badge: string } {
-  if (score < 25) return { text: 'Plage plutôt propre', badge: 'badge-ok' }
-  if (score < 55) return { text: 'Quelques déchets visibles', badge: 'badge-warn' }
+  // Mêmes seuils que le viseur (HudRA) et la page Impact : 30 et 60.
+  if (score < 30) return { text: 'Plage plutôt propre', badge: 'badge-ok' }
+  if (score < 60) return { text: 'Quelques déchets visibles', badge: 'badge-warn' }
   return { text: 'Plage bien chargée', badge: 'badge-danger' }
 }
 
@@ -63,7 +64,7 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
       setPreview(null)
       setRefaire(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Envoi impossible.')
+      setError(e instanceof Error ? e.message : "La photo n'est pas partie. Vérifie ta connexion puis réessaie.")
     } finally {
       setBusy(null)
     }
@@ -75,7 +76,7 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
     try {
       await onContinue(s)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Une erreur est survenue.')
+      setError(e instanceof Error ? e.message : "Ça n'a pas marché. Vérifie ta connexion puis réessaie.")
       setBusy(null)
     }
   }
@@ -202,7 +203,8 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
           <div className="space-y-1">
             <span className={note.badge}>{note.text}</span>
             <p className="text-sm text-abysse/80">
-              Score de 0 (propre) à 100 : déchets visibles et aspect de l'eau, pas la qualité bactérienne.
+              Score de 0 (propre) à 100 : déchets visibles et aspect de l'eau, pas la qualité bactérienne. Les
+              cadres sur la photo sont une illustration.
             </p>
           </div>
         </div>
@@ -212,9 +214,23 @@ export default function PhotoStep({ kind, sessionId, title, intro, continueLabel
         <div role="alert" className="rounded-2xl bg-alerte/10 p-4 text-alerte ring-1 ring-alerte/40">
           <p className="font-semibold">{error}</p>
           {pending ? (
-            <button type="button" className="btn btn-secondary mt-3" onClick={() => void send(pending)} disabled={disabled}>
-              Réessayer
-            </button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className="btn btn-secondary" onClick={() => void send(pending)} disabled={disabled}>
+                Réessayer
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={disabled}
+                onClick={() => {
+                  setPending(null)
+                  setPreview(null)
+                  setError(null)
+                }}
+              >
+                Prendre une autre photo
+              </button>
+            </div>
           ) : null}
         </div>
       ) : null}

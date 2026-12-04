@@ -21,12 +21,26 @@ function lire<T>(cle: string, defaut: T): T {
   }
 }
 
+/** Sessions pour lesquelles la question des symptômes a déjà été posée. */
+function demandes(): number[] {
+  const d = lire<unknown>('symptomes-demandes', [])
+  return Array.isArray(d) ? d : []
+}
+
+function marquerDemandee(id: number) {
+  try {
+    localStorage.setItem('symptomes-demandes', JSON.stringify([...demandes(), id]))
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
 /** Session finie il y a plus de 24 h et moins de 7 jours, pas encore demandée (ou forcée par ?symptomes=1). */
 function sessionASuivre(force: boolean): { id: number; fin: string } | null {
   const d = lire<{ id?: number; fin?: string } | null>('derniere-session', null)
   if (!d || typeof d.id !== 'number' || !d.fin) return null
   if (force) return { id: d.id, fin: d.fin }
-  if (lire<number[]>('symptomes-demandes', []).includes(d.id)) return null
+  if (demandes().includes(d.id)) return null
   const age = Date.now() - new Date(d.fin).getTime()
   return age > 864e5 && age < 7 * 864e5 ? { id: d.id, fin: d.fin } : null
 }
@@ -42,11 +56,7 @@ function CarteSymptomes({ cible, onFini }: { cible: { id: number; fin: string };
     setErreur(null)
     try {
       await api.updateSession(cible.id, { symptoms })
-      try {
-        localStorage.setItem('symptomes-demandes', JSON.stringify([...lire<number[]>('symptomes-demandes', []), cible.id]))
-      } catch {
-        /* stockage indisponible */
-      }
+      marquerDemandee(cible.id)
       onFini()
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "L'envoi a échoué.")
@@ -58,7 +68,7 @@ function CarteSymptomes({ cible, onFini }: { cible: { id: number; fin: string };
     <section className="card animate-apparait space-y-4" aria-labelledby="symptomes-titre">
       <div>
         <h2 id="symptomes-titre" className="sous-titre">Ta session de {jour} : tout va bien ?</h2>
-        <p className="mt-1 text-abysse/80">Réponse anonyme. Elle aide Surfrider à relier baignade et maladies.</p>
+        <p className="mt-1 text-abysse/80">Sans compte. Ta réponse aide Surfrider à relier baignade et santé.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {SYMPTOMES.map((s) => (
@@ -85,6 +95,16 @@ function CarteSymptomes({ cible, onFini }: { cible: { id: number; fin: string };
           Rien à signaler
         </button>
       )}
+      <button
+        type="button"
+        className="mx-auto flex min-h-11 cursor-pointer items-center px-4 font-semibold text-ocean underline underline-offset-4"
+        onClick={() => {
+          marquerDemandee(cible.id)
+          onFini()
+        }}
+      >
+        Ne pas répondre
+      </button>
     </section>
   )
 }
@@ -107,11 +127,11 @@ function Heure({ c, sport }: { c: Creneau; sport: Sport }) {
     <li className="card flex w-28 shrink-0 snap-start flex-col items-center gap-1 !p-3 text-center">
       <span className="text-sm font-semibold text-abysse/75">{c.heure.slice(11, 13)} h</span>
       <span className="font-display text-xl font-black tabular-nums">
-        {surf ? (c.houle === null ? 'n/a' : `${f(c.houle)} m`) : c.vent === null ? 'n/a' : `${f(c.vent, 0)} nds`}
+        {surf ? (c.houle === null ? 'n.c.' : `${f(c.houle)} m`) : c.vent === null ? 'n.c.' : `${f(c.vent, 0)} nds`}
       </span>
       <span className="text-xs text-abysse/75">
         {surf
-          ? c.periode === null ? 'période n/a' : `toutes les ${f(c.periode, 0)} s`
+          ? c.periode === null ? 'période n.c.' : `toutes les ${f(c.periode, 0)} s`
           : c.rafales === null ? direction(c.dir) : `raf. ${f(c.rafales, 0)} ${direction(c.dir)}`}
       </span>
       <span className={`${BADGE[v.niveau]} mt-1 !px-2.5 !py-0.5 !text-xs`}>{MOT[v.niveau]}</span>
@@ -126,6 +146,7 @@ export default function Accueil() {
   const [spotId, setSpotId] = useState(() => prefs.spot().id)
   const [pseudo, setPseudo] = useState(() => (prefs.pseudo() === 'anonyme' ? '' : prefs.pseudo()))
   const [essai, setEssai] = useState(0)
+  const [fige, setFige] = useState(false)
 
   const spot = SPOTS.find((s) => s.id === spotId) ?? SPOTS[0]
   const { data, erreur } = useMeteo(spot.lat, spot.lon, essai)
@@ -171,12 +192,20 @@ export default function Accueil() {
           periode={m?.periode ?? null}
           vent={m?.vent ?? null}
           heure={heure}
+          fige={fige}
           className="absolute inset-0 h-full w-full"
         />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-abysse/90 via-abysse/45 to-transparent" />
         <p className="verre-sombre absolute top-4 left-4 rounded-full px-3.5 py-1 font-display text-lg font-black tracking-tight">
           écume
         </p>
+        <button
+          type="button"
+          onClick={() => setFige(!fige)}
+          className="verre-sombre absolute top-4 right-4 min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold"
+        >
+          {fige ? 'Relancer la mer' : 'Figer la mer'}
+        </button>
 
         <div className="relative space-y-3 p-5">
           <div>
@@ -205,8 +234,8 @@ export default function Accueil() {
           <div className="flex gap-2">{sport === 'surf' ? [houle, vent, eau] : [vent, houle, eau]}</div>
           <div className="flex gap-2">
             <Mesure
-              nom="Marée"
-              valeur={data ? (data.maree ? (data.maree.montante ? 'Montante' : 'Descendante') : 'n/a') : '…'}
+              nom="Marée estimée"
+              valeur={data ? (data.maree ? (data.maree.montante ? 'Montante' : 'Descendante') : 'n.c.') : '…'}
               detail={
                 data?.maree?.prochaine
                   ? `${data.maree.montante ? 'haute' : 'basse'} vers ${Number(data.maree.prochaine.slice(11, 13))} h`
@@ -241,7 +270,7 @@ export default function Accueil() {
                 setSport(s)
                 prefs.setSport(s)
               }}
-              className="min-h-11 flex-1 cursor-pointer rounded-full font-semibold text-abysse/75 transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97] aria-pressed:bg-white aria-pressed:text-abysse aria-pressed:shadow-carte"
+              className="min-h-11 flex-1 cursor-pointer rounded-full font-semibold text-abysse/75 transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97] aria-pressed:bg-abysse aria-pressed:text-white"
             >
               {SPORT_LABELS[s]}
             </button>
@@ -268,7 +297,7 @@ export default function Accueil() {
       {data && data.prochains.length ? (
         <section className="space-y-3" aria-labelledby="heures-titre">
           <h2 id="heures-titre" className="sous-titre">Les prochaines heures</h2>
-          <ul className="rangee">
+          <ul className="rangee" tabIndex={0} aria-labelledby="heures-titre">
             {data.prochains.map((c) => (
               <Heure key={c.heure} c={c} sport={sport} />
             ))}
@@ -289,12 +318,12 @@ export default function Accueil() {
             prefs.setPseudo(e.target.value)
           }}
           placeholder="anonyme"
-          className="min-h-13 w-full rounded-full bg-ecume px-5 text-[1.0625rem] placeholder:text-abysse/60"
+          className="min-h-13 w-full rounded-full bg-ecume px-5 text-[1.0625rem] ring-1 ring-abysse/45 placeholder:text-abysse/70"
         />
       </section>
 
       <details className="text-sm text-abysse/80">
-        <summary className="cursor-pointer font-semibold">La mer en haut de page est calculée en direct</summary>
+        <summary className="cursor-pointer py-3 font-semibold">La mer en haut de page est calculée en direct</summary>
         <p className="mt-2">
           Ce n'est pas une vidéo : dix trains de vagues se superposent, réglés sur la houle et le vent réels du spot
           (prévisions Open-Meteo). La longueur d'onde vient de la période par g·T²/2π, chaque train est 1,618 fois plus

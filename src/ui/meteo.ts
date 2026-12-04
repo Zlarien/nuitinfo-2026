@@ -79,14 +79,18 @@ function heureParis(): string {
 export function lireMaree(mer: SerieHeure, j: number): Maree | null {
   const n = (i: number) => val(mer, 'sea_level_height_msl', i)
   const a = n(j)
-  const b = n(j + 1)
-  if (a === null || b === null) return null
+  if (a === null) return null
+  // À l'étale, deux heures peuvent avoir le même niveau : le sens se lit sur la première heure qui diffère.
+  let k = j + 1
+  while (k < mer.time.length && n(k) === a) k++
+  const b = k < mer.time.length ? n(k) : null
+  if (b === null) return null
   const montante = b > a
-  for (let k = j + 1; k + 1 < mer.time.length; k++) {
+  for (; k + 1 < mer.time.length; k++) {
     const x = n(k)
     const y = n(k + 1)
     if (x === null || y === null) break
-    if (y > x !== montante) return { montante, prochaine: mer.time[k] }
+    if (y !== x && y > x !== montante) return { montante, prochaine: mer.time[k] }
   }
   return { montante, prochaine: null }
 }
@@ -97,7 +101,7 @@ export async function charger(lat: number, lon: number, signal: AbortSignal): Pr
     fetch(
       `https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=2&hourly=wave_height,wave_period,wave_direction,swell_wave_height,sea_surface_temperature,sea_level_height_msl`,
       { signal },
-    ),
+    ).catch(() => null), // la houle est facultative, même quand le réseau la refuse
     fetch(
       `https://api.open-meteo.com/v1/forecast?${base}&past_days=2&forecast_days=2&wind_speed_unit=kn&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation`,
       { signal },
@@ -106,7 +110,7 @@ export async function charger(lat: number, lon: number, signal: AbortSignal): Pr
   if (!rv.ok) throw new Error('vent')
   const vent = (await rv.json()).hourly as SerieHeure
   // La houle est facultative : sans données marines, on affiche quand même le vent.
-  const mer: SerieHeure | null = rm.ok ? ((await rm.json()).hourly as SerieHeure) : null
+  const mer: SerieHeure | null = rm?.ok ? ((await rm.json()).hourly as SerieHeure) : null
 
   const idxMer = new Map<string, number>()
   mer?.time.forEach((t, i) => idxMer.set(t, i))
@@ -130,7 +134,7 @@ export async function charger(lat: number, lon: number, signal: AbortSignal): Pr
   for (let i = Math.max(0, i0 - 47); i <= i0; i++) pluie48 += val(vent, 'precipitation', i) ?? 0
 
   const prochains: Creneau[] = []
-  for (let k = 3; k <= 24 && i0 + k < vent.time.length; k += 3) prochains.push(creneau(i0 + k))
+  for (let k = 3; k <= 21 && i0 + k < vent.time.length; k += 3) prochains.push(creneau(i0 + k))
 
   return {
     maree: mer && jNow !== undefined ? lireMaree(mer, jNow) : null,
@@ -143,7 +147,7 @@ export async function charger(lat: number, lon: number, signal: AbortSignal): Pr
 }
 
 export const f = (n: number | null, d = 1) =>
-  n === null ? 'n/a' : n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })
+  n === null ? 'n.c.' : n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d })
 
 /** Charge la météo du spot ; `essai` relance le chargement. */
 export function useMeteo(lat: number, lon: number, essai = 0) {
@@ -151,12 +155,22 @@ export function useMeteo(lat: number, lon: number, essai = 0) {
   const cle = `${lat},${lon},${essai}`
   useEffect(() => {
     const ctrl = new AbortController()
+    // Réseau qui pend : au bout de 12 s on le dit, au lieu de laisser « Je regarde l'océan… » pour toujours.
+    let expire = false
+    const minuteur = setTimeout(() => {
+      expire = true
+      ctrl.abort()
+    }, 12000)
     charger(lat, lon, ctrl.signal)
       .then((data) => setEtat({ cle, data, erreur: false }))
       .catch((e: unknown) => {
-        if (!(e instanceof DOMException && e.name === 'AbortError')) setEtat({ cle, data: null, erreur: true })
+        if (expire || !(e instanceof DOMException && e.name === 'AbortError')) setEtat({ cle, data: null, erreur: true })
       })
-    return () => ctrl.abort()
+      .finally(() => clearTimeout(minuteur))
+    return () => {
+      clearTimeout(minuteur)
+      ctrl.abort()
+    }
   }, [lat, lon, cle])
   // Tant que la réponse ne correspond pas au spot demandé, on est en chargement.
   return etat.cle === cle ? { data: etat.data, erreur: etat.erreur } : { data: null, erreur: false }

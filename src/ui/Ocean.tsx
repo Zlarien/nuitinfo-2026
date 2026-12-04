@@ -9,6 +9,8 @@
 import { useEffect, useRef } from 'react'
 
 type Props = {
+  /** Met la mer en pause (bouton « Figer la mer »). */
+  fige?: boolean
   /** Hauteur de houle en mètres. */
   houle: number | null
   /** Période en secondes. */
@@ -132,10 +134,15 @@ export function mer(houle: number | null, periode: number | null, vent: number |
 
 const maintenant = () => new Date().getHours() + new Date().getMinutes() / 60
 
-export default function Ocean({ houle, periode, vent, heure, className }: Props) {
+export default function Ocean({ houle, periode, vent, heure, fige = false, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const cible = useRef<ReturnType<typeof mer> & { pal: Palette }>(null)
   const redessine = useRef<() => void>(() => {})
+  const pause = useRef(fige)
+  useEffect(() => {
+    pause.current = fige
+    if (!fige) redessine.current()
+  }, [fige])
 
   useEffect(() => {
     cible.current = { ...mer(houle, periode, vent), pal: palette(heure ?? maintenant()) }
@@ -231,7 +238,7 @@ export default function Ocean({ houle, periode, vent, heure, className }: Props)
       raf = 0
       if (perdu) return
       dessine(now)
-      if (!calme && visible && !document.hidden) raf = requestAnimationFrame(boucle)
+      if (!calme && !pause.current && visible && !document.hidden) raf = requestAnimationFrame(boucle)
     }
     const relance = () => {
       if (!raf && !perdu) raf = requestAnimationFrame(boucle)

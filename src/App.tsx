@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from 'react'
-import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { Component, useEffect, type ComponentType, type ReactNode } from 'react'
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import DemoBandeau from './ui/DemoBandeau'
 import Mascotte from './ui/mascotte/Mascotte'
 
@@ -92,24 +92,74 @@ function Onglets() {
   )
 }
 
+const TITRE = document.title
+
+/** Le titre de l'onglet suit la page, pour les lecteurs d'écran et l'historique. */
+function TitreDePage() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const f = features.find((x) => x.meta.path === pathname)
+    document.title = f && pathname !== '/' ? `${f.meta.label}, Écume` : TITRE
+  }, [pathname])
+  return null
+}
+
+/** Dernier filet : si une page plante, on propose de repartir au lieu d'un écran blanc. */
+class Garde extends Component<{ children: ReactNode }, { casse: boolean }> {
+  state = { casse: false }
+  static getDerivedStateFromError() {
+    return { casse: true }
+  }
+  render() {
+    if (!this.state.casse) return this.props.children
+    return (
+      <div role="alert" className="card mt-10 space-y-3 text-center">
+        <h1 className="sous-titre">Cette page a bu la tasse</h1>
+        <p className="text-abysse/80">Tes sessions sont gardées. Recharge, ou reviens à ton spot.</p>
+        <button type="button" className="btn btn-primary w-full" onClick={() => location.reload()}>
+          Recharger
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary w-full"
+          onClick={() => {
+            location.hash = '#/'
+            location.reload()
+          }}
+        >
+          Revenir à mon spot
+        </button>
+      </div>
+    )
+  }
+}
+
 // HashRouter : le site marche sur n'importe quel hébergement statique, même dans un sous-dossier.
 export default function App() {
   return (
     <HashRouter>
       <a
         href="#contenu"
+        // Sous HashRouter, suivre l'ancre changerait de page : on déplace seulement le focus.
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('contenu')?.focus()
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:font-semibold"
       >
         Aller au contenu
       </a>
       <DemoBandeau />
-      <main id="contenu" className="mx-auto min-h-svh max-w-xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-36">
-        <Routes>
-          {features.map((f) => (
-            <Route key={f.meta.path} path={f.meta.path} element={<f.default />} />
-          ))}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+      <TitreDePage />
+      <main id="contenu" tabIndex={-1} className="outline-none mx-auto min-h-svh max-w-xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-36">
+        <Garde>
+          <Routes>
+            {features.map((f) => (
+              <Route key={f.meta.path} path={f.meta.path} element={<f.default />} />
+            ))}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Garde>
         <footer className="mt-10 text-center text-sm text-abysse/70">
           Tes sessions aident Surfrider Foundation Europe à surveiller la qualité de l'eau toute l'année.
           <br />

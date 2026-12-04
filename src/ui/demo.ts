@@ -10,7 +10,11 @@ const SPORTS: Sport[] = ['surf', 'kite', 'windsurf']
 // --- Stockage du visiteur (localStorage, sinon mémoire) ---
 let mine: Session[] = []
 try {
-  mine = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+  const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+  // Donnée abîmée ou d'un ancien format : on repart d'une liste saine plutôt que de planter.
+  mine = Array.isArray(v)
+    ? v.filter((x) => x && typeof x.id === 'number' && Array.isArray(x.photos) && Array.isArray(x.symptoms))
+    : []
 } catch {
   /* stockage indisponible : mémoire seule */
 }
@@ -18,7 +22,12 @@ const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(mine))
   } catch {
-    /* quota plein : on garde en mémoire */
+    // Quota plein (les photos sont des data URL) : on ne garde sur disque que les 4 dernières sessions.
+    try {
+      localStorage.setItem(KEY, JSON.stringify(mine.slice(-4)))
+    } catch {
+      /* mémoire seule */
+    }
   }
 }
 
@@ -31,7 +40,7 @@ function scoreFromRgb(r: number, g: number, b: number) {
 // ponytail: la démo ne détecte aucun déchet, le nombre est déduit du score. Le vrai modèle est côté back.
 const verdict = (score: number) => ({
   waste_count: Math.round(score / 12),
-  labels: score < 30 ? ['sable propre'] : score < 55 ? ['eau trouble', 'sable terne'] : ['déchets visibles', 'eau trouble'],
+  labels: score < 30 ? ['sable propre'] : score < 60 ? ['eau trouble', 'sable terne'] : ['déchets visibles', 'eau trouble'],
 })
 
 async function analyse(blob: Blob): Promise<{ url: string; score: number }> {
@@ -136,7 +145,7 @@ function apply(s: Session, body: Partial<Session>) {
 
 function find(id: number) {
   const s = mine.find((x) => x.id === id) ?? EXEMPLES.find((x) => x.id === id)
-  if (!s) throw new Error('Erreur 404')
+  if (!s) throw new Error('Session introuvable dans ce navigateur.')
   return s
 }
 
@@ -173,7 +182,7 @@ export const demoApi = {
   },
   async photo(id: number, kind: 'before' | 'after', image: Blob) {
     const s = find(id)
-    if (image.size > 10 * 1024 * 1024) throw new Error('image trop lourde (10 Mo max)')
+    if (image.size > 10 * 1024 * 1024) throw new Error('Photo trop lourde (10 Mo max) : prends-en une plus légère.')
     const { url, score } = await analyse(image)
     s.photos = [
       ...s.photos.filter((p) => p.kind !== kind),

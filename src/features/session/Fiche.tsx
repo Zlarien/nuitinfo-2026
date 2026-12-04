@@ -90,7 +90,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
       }
       setEtat('fait')
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "L'envoi a échoué.")
+      setErreur(e instanceof Error ? e.message : "Ta fiche n'est pas partie. Vérifie ta connexion puis réessaie.")
       setEtat('saisie')
     }
   }
@@ -99,7 +99,7 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
     return (
       <div role="status" className="card animate-apparait space-y-3">
         <p className="font-semibold">
-          Merci ! Surfrider recevra ta fiche, ça aide vraiment à surveiller la qualité de l'eau.
+          Merci ! Ta fiche est enregistrée. C'est avec ces observations que Surfrider suit l'état des plages.
         </p>
         {ajoutes > 0 ? (
           <Link to="/musee" className="btn btn-secondary w-full">
@@ -115,7 +115,6 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
         type="button"
         className="btn btn-secondary w-full"
         aria-expanded={ouvert}
-        aria-controls="fiche-corps"
         onClick={() => setOuvert(!ouvert)}
       >
         Aider Surfrider en 20 secondes
@@ -124,10 +123,10 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
         <div id="fiche-corps" className="animate-apparait space-y-4">
           <p>
             Surfrider croise ce que tu vois, la fréquentation de la plage et les produits utilisés avec la qualité de
-            l'eau : ça l'aide à comprendre d'où viennent les pollutions. Tout est facultatif et anonyme.
+            l'eau : ça l'aide à comprendre d'où viennent les pollutions. Tout est facultatif, sans compte.
           </p>
-          <div>
-            <p className="font-semibold">Des déchets sur le sable ?</p>
+          <div role="group" aria-labelledby="fiche-dechets">
+            <p id="fiche-dechets" className="font-semibold">Des déchets sur le sable ?</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {PIECES.map((p) => (
                 <button
@@ -142,8 +141,8 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
               ))}
             </div>
           </div>
-          <div>
-            <p className="font-semibold">Et l'eau, elle avait l'air comment ?</p>
+          <div role="group" aria-labelledby="fiche-eau">
+            <p id="fiche-eau" className="font-semibold">Et l'eau, elle avait l'air comment ?</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {EAU.map((o) => (
                 <button
@@ -158,8 +157,8 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
               ))}
             </div>
           </div>
-          <div className="space-y-2">
-            <p className="font-semibold">Du monde autour de toi ?</p>
+          <div role="group" aria-labelledby="fiche-monde" className="space-y-2">
+            <p id="fiche-monde" className="font-semibold">Du monde autour de toi ?</p>
             {COMPTEURS.map(([k, mot, label]) => (
               <div key={k} className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{label}</span>
@@ -187,8 +186,8 @@ export default function Fiche({ sessionId }: { sessionId: number }) {
               </div>
             ))}
           </div>
-          <div>
-            <p className="font-semibold">Produits utilisés aujourd'hui</p>
+          <div role="group" aria-labelledby="fiche-produits">
+            <p id="fiche-produits" className="font-semibold">Produits utilisés aujourd'hui</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {PRODUITS.map((p) => (
                 <button

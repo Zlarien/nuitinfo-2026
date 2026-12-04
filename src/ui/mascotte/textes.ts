@@ -16,7 +16,7 @@ export const ASTUCES = [
   "Un mégot met des années à se dégrader et relâche ses produits toxiques dans l'eau.",
   "La plupart des déchets marins viennent de la terre. Le bouchon qui me sert de maison, par exemple.",
   "Les Initiatives Océanes de Surfrider sont des ramassages de déchets ouverts à tous, sur tout le littoral.",
-  "Un haut anti-UV protège aussi bien que la crème solaire et ne laisse rien dans l'eau.",
+  "Un haut anti-UV protège ce qu'il couvre sans rien laisser dans l'eau : moins de crème à mettre.",
   "Bois de l'eau avant la session : le sel et le soleil déshydratent plus vite qu'on ne le croit.",
 ]
 

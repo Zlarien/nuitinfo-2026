@@ -63,9 +63,11 @@ const route = async <T>(real: () => Promise<T>, fake: () => T | Promise<T>): Pro
   (await detectDemo()) ? fake() : real()
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(BASE + path, init)
+  const r = await fetch(BASE + path, init).catch(() => {
+    throw new Error('Pas de réseau. Vérifie ta connexion puis réessaie.')
+  })
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body.error ?? `Erreur ${r.status}`)
+  if (!r.ok) throw new Error(body.error ?? `Le serveur a répondu ${r.status}. Réessaie dans un instant.`)
   return body as T
 }
 
