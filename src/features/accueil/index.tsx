@@ -139,6 +139,87 @@ function Heure({ c, sport }: { c: Creneau; sport: Sport }) {
   )
 }
 
+const ETAPES = [
+  {
+    to: '/session',
+    titre: 'Fais une session',
+    texte: "Deux photos de la plage, avant et après. Pas de plage sous la main ? Un bouton fournit un exemple.",
+  },
+  {
+    to: '/surfrider',
+    titre: 'Regarde ce que Surfrider reçoit',
+    texte: 'Ta session arrive dans le tableau de bord, exportable en un clic.',
+  },
+  {
+    to: '/musee',
+    titre: 'Ramasse un déchet',
+    texte: 'Il entre au musée de la laisse de mer, avec son cartel.',
+  },
+]
+
+function etapesVues(): string[] {
+  try {
+    const brut: unknown = JSON.parse(localStorage.getItem('visite') ?? '[]')
+    return Array.isArray(brut) ? brut.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** Le fil à suivre pour qui découvre l'appli : trois étapes, cochées au fur et à mesure. */
+function Visite() {
+  const [vues, setVues] = useState(etapesVues)
+  const faite = (to: string) => (to === '/session' ? prefs.carnet().length > 0 : vues.includes(to))
+  const noter = (to: string) => {
+    if (to === '/session' || vues.includes(to)) return
+    const suite = [...vues, to]
+    setVues(suite)
+    try {
+      localStorage.setItem('visite', JSON.stringify(suite))
+    } catch {
+      /* navigation privée : la coche ne tient que pour cette visite */
+    }
+  }
+  const reste = ETAPES.filter((e) => !faite(e.to)).length
+
+  return (
+    <section className="card space-y-3" aria-labelledby="visite-titre">
+      <div>
+        <h2 id="visite-titre" className="sous-titre">Découvrir Écume en 2 minutes</h2>
+        <p className="text-abysse/80">
+          {reste ? 'Trois étapes, dans cet ordre. Sans compte, sans installation.' : 'Tu as tout vu. Merci pour la visite !'}
+        </p>
+      </div>
+      <ol className="space-y-2">
+        {ETAPES.map((e, i) => (
+          <li key={e.to}>
+            <Link
+              to={e.to}
+              viewTransition
+              onClick={() => noter(e.to)}
+              className="flex min-h-11 items-center gap-3 rounded-2xl bg-ecume p-3 hover:bg-ocean/10 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-vague"
+            >
+              <span
+                aria-hidden="true"
+                className={`grid size-9 shrink-0 place-items-center rounded-full font-display font-black text-white ${faite(e.to) ? 'bg-algue' : 'bg-ocean'}`}
+              >
+                {faite(e.to) ? '✓' : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  {e.titre}
+                  {faite(e.to) ? <span className="font-normal text-abysse/80"> (fait)</span> : null}
+                </span>
+                <span className="block text-sm text-abysse/80">{e.texte}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 export default function Accueil() {
   const [params] = useSearchParams()
   const [cible, setCible] = useState(() => sessionASuivre(params.get('symptomes') === '1'))
@@ -257,6 +338,8 @@ export default function Accueil() {
         </Link>
         <p className="text-abysse/80">Une photo de la plage avant, une après. Surfrider s'occupe du reste.</p>
       </section>
+
+      <Visite />
 
       <section className="space-y-3" aria-labelledby="choix-titre">
         <h2 id="choix-titre" className="sous-titre">Ton sport, ton spot</h2>

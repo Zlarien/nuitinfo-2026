@@ -52,6 +52,7 @@ Présentation au public : « déchets visibles et aspect de l'eau ». Une photo 
 | `symptomes-demandes` | ids déjà interrogés | accueil |
 | `mascotte` | `bavard`, `discret` ou `silence` | mascotte |
 | `carnet` | carnet personnel : tableau de `{ id, fin (ISO), min, sport, spot, delta }`, le plus récent d'abord, par `prefs.carnet()` et `prefs.ajouterCarnet()` | session |
+| `visite` | étapes de la visite guidée déjà ouvertes : tableau de chemins, par exemple `["/surfrider"]` | accueil |
 | `musee` | `{ idDePièce: nombre }`, par `src/ui/musee.ts` | session, musee |
 | `demo-sessions` | sessions du mode démo (quand l'API ne répond pas), par `src/ui/demo.ts` | api |
 
