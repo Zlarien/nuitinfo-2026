@@ -2,6 +2,22 @@
 
 Une appli web pour surfeurs, kitesurfeurs et windsurfeurs. Sur la plage, elle donne les conditions (houle, vent, pluie récente), fait prendre une photo de la plage **avant et après** la session, analyse ces photos et remonte les données de la session à Surfrider, qui les visualise et les exporte.
 
+**Écume**, en ligne : https://nuitinfo-2026.vercel.app (rien à installer, pas de compte).
+
+## Les cinq écrans
+
+| Onglet | Ce qu'on y fait |
+|---|---|
+| **Spot** | Le verdict du jour pour ton sport, la houle, le vent, l'eau, l'alerte santé après de fortes pluies, les prochaines heures. La mer en haut de page est calculée en direct (WebGL sans bibliothèque) à partir de la vraie houle : longueur d'onde par g·T²/2π, trains de vagues espacés par le nombre d'or. |
+| **Figures** | Les figures de surf, kite et windsurf, avec celles qui sont faisables aujourd'hui d'après la météo, et un titre qui évolue quand tu les réussis. |
+| **Session** (bouton central) | La plage en photo avant et après, avec la caméra en direct et un viseur en réalité augmentée (houle, vent, horizon), l'analyse, le comparateur avant/après à faire glisser, puis la fiche pour Surfrider en 20 secondes. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
+| **Musée** | Le musée de la laisse de mer : chaque déchet ramassé devient une pièce de collection avec son cartel et sa durée de vie dans l'océan. |
+| **Impact** | Ce que Surfrider reçoit : chiffres clés, carte des spots, sessions, symptômes déclarés, export CSV. |
+
+Bernard, le bernard-l'ermite logé dans un bouchon, donne des conseils sur chaque page (réglable : bavard, discret ou silence).
+
+Si l'API n'est pas joignable, le site passe tout seul en **mode démo** : tout fonctionne, les sessions restent dans le navigateur. Paramètres de démonstration : `#/?pluie=1` (alerte santé), `#/?heure=17` (ciel du soir), `#/?symptomes=1`, `?demo=1`.
+
 Détail du sujet et du parcours du juré : `SUJET.md`. API, zones et données : `CONTRACT.md`.
 
 | Partie | Techno | Dossier |
@@ -84,12 +100,12 @@ Les agents de chacun ne se voient pas. Ils se coordonnent par les issues GitHub 
 
 La boucle : `/prime`, `/claim`, tu valides le plan, l'agent code, tu vérifies à l'écran, `/ship`. Nouvelle session Claude toutes les 2 ou 3 tâches.
 
-Zones : `accueil`, `conditions`, `session`, `surfrider`, `backend`, `ml`, `rendus`. Chacun ne modifie que sa zone ; les fichiers partagés sont listés dans `CLAUDE.md`.
+Zones : `front` (tout `src/`), `back` (tout `backend/`), `rendus`. Chacun ne modifie que sa zone ; les fichiers partagés sont listés dans `CLAUDE.md`.
 
 ## Mise en ligne
 
 - Front : Vercel, déployé à chaque fusion sur `main` : https://nuitinfo-2026.vercel.app
-- API : à héberger (Render, Railway ou un tunnel vers un PC allumé toute la nuit). Une fois en ligne, régler `VITE_API_URL` dans Vercel et `CORS_ORIGINS` côté Django.
+- API : à héberger (Render, Railway ou un tunnel vers un PC allumé toute la nuit). Une fois en ligne, régler `VITE_API_URL` dans Vercel et `CORS_ORIGINS` côté Django. En attendant, le site en ligne tourne en mode démo.
 
 ## Horaire
 

@@ -22,15 +22,16 @@ Sur la plage, l'appli dit au surfeur, au kitesurfeur ou au windsurfeur si les co
 
 ## Parcours du juré
 
-Le juré visite le site vendredi matin, seul, sans compte.
-1. Accueil : choix du sport (surf, kite, windsurf) et d'un spot. Il voit tout de suite les conditions (houle ou vent selon le sport) et l'alerte santé (pluie des 48 dernières heures).
-2. « Je me mets à l'eau » : photo de la plage, analyse en quelques secondes, score affiché.
-3. « Je sors » : seconde photo, comparaison avant et après, durée calculée, fiche rapide facultative (fréquentation, produits).
-4. Page Surfrider : carte des sessions et des scores, graphiques, export CSV.
+Le juré visite le site vendredi matin, seul, sans compte. Tout marche même sans l'API (mode démo automatique).
+1. **Spot** : il voit tout de suite le verdict pour son sport, la houle, le vent, l'eau et l'alerte santé (pluie des 48 dernières heures), sous une mer animée par la vraie houle. Il change de sport ou de spot d'un tap.
+2. **Bouton central, « Je me mets à l'eau »** : caméra en direct avec viseur en réalité augmentée, ou « Essayer avec une plage d'exemple ». Analyse en quelques secondes, score affiché.
+3. **« Je sors »** : seconde photo, comparateur avant/après à faire glisser, durée calculée, puis la fiche pour Surfrider en 20 secondes (déchets vus, fréquentation, produits).
+4. **Musée** : les déchets ramassés deviennent des pièces de collection, avec cartel et durée de vie dans l'océan.
+5. **Impact** : carte des spots, chiffres, sessions, export CSV pour Surfrider.
 
 ## Le moment fort
 
-La comparaison des photos avant et après : deux images côte à côte, le score qui évolue, la session ajoutée en direct sur la carte de Surfrider.
+La comparaison des photos avant et après : les deux images superposées, la séparation qui balaie la plage comme une vague, le score qui évolue, la session ajoutée en direct dans la page Impact.
 
 ## Les 3 fonctionnalités indispensables
 
