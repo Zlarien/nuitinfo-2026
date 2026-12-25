@@ -9,6 +9,11 @@ from django.views.decorators.http import require_http_methods
 
 from . import ml
 from .models import PHOTO_KINDS, SPORTS, Photo, Session
+from .services import (
+    SurfWeatherError,
+    UnknownSpotError,
+    fetch_and_score_spot,
+)
 
 EDITABLE = ["pseudo", "sport", "spot", "city", "lat", "lon", "swimmers", "practitioners",
             "boats_fishing", "boats_leisure", "boats_sail", "products", "symptoms", "notes"]
@@ -63,6 +68,7 @@ def health(request):
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def sessions(request):
+    """Liste des sessions ou création d'une nouvelle session. GET : ?sport=surf|kite|windsurf."""
     if request.method == "GET":
         qs = Session.objects.prefetch_related("photos").order_by("-started_at")
         if request.GET.get("sport"):
@@ -102,7 +108,7 @@ def session_photo(request, pk):
         return JsonResponse({"error": "champs attendus : kind (before|after) et image"}, status=400)
     if image.size > 10 * 1024 * 1024:
         return JsonResponse({"error": "image trop lourde (10 Mo max)"}, status=400)
-    s.photos.filter(kind=kind).delete()
+    s.photos.filter(kind=kind).delete() # type: ignore
     p = Photo.objects.create(session=s, kind=kind, image=image)
     for k, v in ml.analyze(p.image.path).items():
         setattr(p, k, v)
@@ -120,9 +126,20 @@ def export_csv(request):
             "boats_sail", "products", "symptoms", "score_before", "score_after", "notes"]
     w.writerow(cols)
     for s in Session.objects.prefetch_related("photos").order_by("started_at"):
-        ph = {p.kind: p.pollution_score for p in s.photos.all()}
+        ph = {p.kind: p.pollution_score for p in s.photos.all()} # type: ignore
         row = {c: getattr(s, c, "") for c in cols}
         row.update(products=",".join(s.products), symptoms=",".join(s.symptoms),
                    score_before=ph.get("before", ""), score_after=ph.get("after", ""))
         w.writerow([row[c] for c in cols])
     return resp
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def surf_score(request):
+    try:
+        return JsonResponse(fetch_and_score_spot(request.GET, days=1), safe=False)
+    except UnknownSpotError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except SurfWeatherError as exc:
+        return JsonResponse({"error": str(exc)}, status=502)
