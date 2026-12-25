@@ -1,120 +1,99 @@
-# Nuit de l'Info 2026 : appli des surfeurs (sujet 3, Surfrider)
+# Écume
 
-Une appli web pour surfeurs, kitesurfeurs et windsurfeurs. Sur la plage, elle donne les conditions (houle, vent, pluie récente), fait prendre une photo de la plage **avant et après** la session, analyse ces photos et remonte les données de la session à Surfrider, qui les visualise et les exporte.
+Une appli web pour surfeurs, kitesurfeurs et windsurfeurs : les conditions du spot, puis une photo de la plage avant et après la session.
 
-**Écume**, en ligne : https://nuitinfo-2026.vercel.app (rien à installer, pas de compte).
+![Trois écrans d'Écume sur téléphone : l'accueil de nuit à la Grande Plage de Biarritz (houle, vent, eau, marée, fond), l'analyse d'une plage d'exemple dessinée et couverte de déchets (score 47 sur 100), la carte des spots de la page Impact](docs/ecume-ecrans.png)
 
-Le rendu du sujet national, en 6 pages : [rendus/Ecume-Les-Haragas.pdf](rendus/Ecume-Les-Haragas.pdf) (source : `rendus/rendu.html`).
+**[Essayer en ligne (mode démo, sans compte)](https://nuitinfo-2026.vercel.app)** · [Le rendu du sujet, en PDF](rendus/Ecume-Les-Haragas.pdf)
+
+🇬🇧 A web app for surfers, kitesurfers and windsurfers: spot conditions, then a beach photo before and after each session, built by a team of seven during Nuit de l'Info 2026.
 
 ## Les cinq écrans
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **Spot** | Le verdict du jour pour ton sport, la houle, le vent, l'eau, la marée, le fond marin, l'alerte santé après de fortes pluies, les prochaines heures. La mer en haut de page est calculée en direct (WebGL sans bibliothèque) à partir de la vraie houle : longueur d'onde par g·T²/2π, trains de vagues espacés par le nombre d'or. |
-| **Figures** | Les figures de surf, kite et windsurf, avec celles qui sont faisables aujourd'hui d'après la météo, et un titre qui évolue quand tu les réussis. |
-| **Session** (bouton central) | La plage en photo avant et après, avec la caméra en direct et un viseur en réalité augmentée (houle, vent, horizon), l'analyse, le comparateur avant/après à faire glisser, puis la fiche pour Surfrider en 20 secondes (déchets, aspect de l'eau, fréquentation, produits). Ton carnet de glisse garde tes sessions, ton temps dans l'eau et tes semaines d'affilée. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
-| **Musée** | Le musée de la laisse de mer : chaque déchet ramassé devient une pièce de collection avec son cartel et sa durée de vie dans l'océan. |
-| **Impact** | Ce que Surfrider reçoit : chiffres clés, carte des spots, fréquentation, produits utilisés, aspect de l'eau, déchets vus, symptômes déclarés, sessions, export CSV. |
+| **Spot** | Le verdict du jour pour son sport, la houle, le vent, l'eau, la marée, le fond marin, une alerte santé après de fortes pluies, les prochaines heures. La mer en haut de page est un shader WebGL calculé à partir de la houle du jour. |
+| **Figures** | Les figures de surf, kite et windsurf, celles que la météo du jour permet, et un titre qui évolue à mesure qu'on les réussit. |
+| **Session** (bouton central) | Une photo de la plage avant et après, un score de saleté (0 : propre, 100 : très pollué), un comparateur à faire glisser, puis une courte fiche (déchets, aspect de l'eau, fréquentation, produits) et un carnet de ses sessions. Sans plage sous la main : « Essayer avec une plage d'exemple ». |
+| **Musée** | Chaque déchet ramassé devient une pièce de collection, avec son cartel et sa durée de vie dans l'océan. |
+| **Impact** | Le tableau destiné à Surfrider : chiffres clés, carte des spots, observations, symptômes déclarés, export CSV. |
 
-Bernard, le bernard-l'ermite logé dans un bouchon, donne des conseils sur chaque page (réglable : bavard, discret, silence, et un « mode 1997 » volontairement pénible, pour rire). Après une session, « Partager ma session » la montre aux copains.
+Bernard, un bernard-l'ermite logé dans un bouchon, donne des conseils sur chaque page (on peut le faire taire).
 
-Si l'API n'est pas joignable, le site passe tout seul en **mode démo** : tout fonctionne, les sessions restent dans le navigateur. Paramètres de démonstration : `#/?pluie=1` (alerte santé), `#/?heure=17` (ciel du soir), `#/?symptomes=1`, `?demo=1`.
+<img src="docs/ecume.gif" width="300" alt="Parcours de 16 secondes : accueil, analyse de la plage d'exemple, propre avant (24 sur 100) puis salie après (47), comparateur, page Impact">
 
-Détail du sujet et du parcours du juré : `SUJET.md`. API, zones et données : `CONTRACT.md`.
+## Essayer
 
-| Partie | Techno | Dossier |
-|---|---|---|
-| Front | React, TypeScript, Vite, Tailwind | racine (`src/`) |
-| API | Django 5.2, SQLite | `backend/` |
-| Analyse des photos | `backend/surf/ml.py` (heuristique de couleur, à remplacer par un vrai modèle) | `backend/surf/` |
-| Météo et vagues | Open-Meteo, sans clé, appelé depuis le navigateur | |
-
-## Installation sur un PC (15 minutes)
-
-Prérequis : `git`, Node 20 ou plus, Python 3.12, la CLI GitHub `gh`, Claude Code.
+Il faut git et Node 20.19, 22.12 ou plus récent.
 
 ```bash
-gh auth login
-gh repo clone Zlarien/nuitinfo-2026
+git clone https://github.com/Zlarien/nuitinfo-2026.git
 cd nuitinfo-2026
-npm install
+npm ci
+npm run dev
 ```
 
-Backend, une seule fois :
+Sortie relevée sous Windows :
+
+```text
+Cloning into 'nuitinfo-2026'...
+added 49 packages, and audited 56 packages in 23s
+found 0 vulnerabilities
+  ➜  Local:   http://localhost:5173/
+```
+
+Ouvrir l'adresse affichée. Sans l'API, le terminal écrit `http proxy error: /api/health/` et l'appli passe seule en mode démo. Pour forcer la démo : `?demo=1` ; pour montrer l'alerte santé : `#/?pluie=1`. Lancer aussi l'API Django : [docs/pendant-la-nuit.md](docs/pendant-la-nuit.md#installation-sur-un-pc-15-minutes).
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+  U[Navigateur] --> F[Front React]
+  F --> M[Open-Meteo, météo et vagues]
+  F --> A[src/ui/api.ts]
+  A -->|API joignable| D[API Django]
+  A -->|sinon| L[demo.ts et localStorage]
+  D --> H[ml.py, score de couleur]
+  D --> S[(SQLite)]
+  D --> C[Export CSV]
+```
+
+À lire en premier :
+
+1. [src/ui/api.ts](src/ui/api.ts) : le seul point de passage vers l'API, et la bascule en mode démo.
+2. [backend/surf/views.py](backend/surf/views.py) : sessions, photos, export CSV.
+3. [backend/surf/ml.py](backend/surf/ml.py) : le score d'une photo, une vingtaine de lignes.
+
+Technique : React, TypeScript, Vite et Tailwind ; Django 5.2 et SQLite ; Open-Meteo sans clé. Le contrat entre le front et l'API : [CONTRACT.md](CONTRACT.md). Le sujet : [SUJET.md](SUJET.md).
+
+## Tests
+
+Depuis la racine (Python 3.12 ; sous Linux, `.venv/bin/python`) :
 
 ```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt   # macOS ou Linux : .venv/bin/python
-.venv/Scripts/python manage.py migrate
-cd ..
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python manage.py test surf
 ```
 
-Sous PowerShell, écris `.venv\Scripts\python` au lieu de `.venv/Scripts/python`.
-
-## Lancer l'appli
-
-Deux terminaux :
-
-```bash
-# terminal 1 : l'API
-cd backend
-.venv/Scripts/python manage.py runserver 0.0.0.0:8000
-
-# terminal 2 : le site
-npm run dev
+```text
+Found 2 test(s).
+Ran 2 tests in 0.854s
+OK
 ```
 
-Ouvre http://localhost:5173. Vite envoie tout seul `/api` et `/media` vers Django : rien à configurer. Vérification rapide : http://localhost:5173/api/health/ doit répondre `{"ok": true}`.
+`npm run build` (vérification des types puis construction) et `npm run lint` passent aussi. Le front n'a pas de tests automatisés.
 
-## Se connecter depuis un autre PC ou un téléphone
+## Limites
 
-1. Les deux appareils sont sur le même Wi-Fi.
-2. Sur le PC qui fait tourner l'appli, cherche son adresse IP : `ipconfig` (Windows), ligne « Adresse IPv4 », par exemple `192.168.1.42`.
-3. Sur l'autre appareil, ouvre `http://192.168.1.42:5173`.
-4. Si Windows demande d'autoriser Node ou Python sur le réseau, accepte pour les réseaux privés.
+- La version en ligne tourne en mode démo : l'API n'est pas hébergée, les sessions restent dans le navigateur et rien n'est envoyé à Surfrider.
+- En démo, la page Impact mélange les sessions du visiteur avec 25 sessions d'exemple générées.
+- L'analyse des photos est une heuristique de couleur. Elle ne détecte aucun déchet : en démo, le nombre de déchets et les cadres sont une illustration. Elle ne mesure ni bactéries ni produits chimiques.
+- L'API n'a pas d'authentification et valide peu les champs reçus : à revoir avant tout hébergement.
 
-Pour prendre les photos, utilisez le sélecteur de fichier avec `capture="environment"` : il ouvre l'appareil photo du téléphone, même en `http`. L'accès direct à la caméra en flux (`getUserMedia`) exige du `https` ou `localhost`.
+## Contexte
 
-## Commandes utiles
-
-| Commande | Où | Rôle |
-|---|---|---|
-| `npm run dev` | racine | site en local |
-| `npm run build` | racine | vérifie et construit le site |
-| `npm run lint` | racine | lint du front |
-| `.venv/Scripts/python manage.py test surf` | `backend/` | tests de l'API |
-| `.venv/Scripts/python manage.py createsuperuser` | `backend/` | compte pour l'admin Django (`/admin/`) |
-
-## Travailler à plusieurs avec Claude Code
-
-Les agents de chacun ne se voient pas. Ils se coordonnent par les issues GitHub et par l'issue n°1, la Radio. Les règles sont dans `CLAUDE.md`.
-
-| Commande | Quand | Ce qu'elle fait |
-|---|---|---|
-| `/prime` | À chaque nouvelle session | Met ton agent à niveau : règles, sujet, contrat, tâches libres, radio. |
-| `/claim` | Avant de coder | Prend une tâche libre de ta zone, crée la branche, te montre son plan et attend ton « go ». |
-| `/ship` | Dès qu'un morceau marche | Lint, build, tests, relecture par un second agent, PR, fusion, annonce sur la radio. |
-| `/radio message` | Blocage ou demande à une autre zone | Poste sur la Radio. Sans message : relit ce qui te concerne. |
-| `/rendu défi` | Dès que la fonctionnalité d'un défi marche | Rédige le document de rendu, consigne reprise point par point. |
-| `/kickoff` | Intégrateur seulement | Écrit le contrat et crée les tâches par zone. |
-| `/jury` | 01h00, 04h00, intégrateur | Note le site comme un juré et crée les corrections. |
-
-La boucle : `/prime`, `/claim`, tu valides le plan, l'agent code, tu vérifies à l'écran, `/ship`. Nouvelle session Claude toutes les 2 ou 3 tâches.
-
-Zones : `front` (tout `src/`), `back` (tout `backend/`), `rendus`. Chacun ne modifie que sa zone ; les fichiers partagés sont listés dans `CLAUDE.md`.
-
-## Mise en ligne
-
-- Front : Vercel, déployé à chaque fusion sur `main` : https://nuitinfo-2026.vercel.app
-- API : à héberger (Render, Railway ou un tunnel vers un PC allumé toute la nuit). Une fois en ligne, régler `VITE_API_URL` dans Vercel et `CORS_ORIGINS` côté Django. En attendant, le site en ligne tourne en mode démo.
-
-## Horaire
-
-| Heure | Étape |
-|---|---|
-| 01h00 | `/jury`, revue : on coupe ce qui n'est pas à moitié fait. Repas. |
-| 02h00 à 05h00 | Tours de repos de 45 minutes, deux personnes à la fois. |
-| 04h00 | Gel : plus de nouvelle fonctionnalité. |
-| 04h00 à 07h00 | Finitions, données de démo, rendus des défis, test sur l'hébergement final. |
-| 07h00 | Tout est rendu, une heure de marge avant 08h01. |
+Nuit de l'Info 2026, nuit du 3 au 4 décembre, équipe de 7 personnes, sujet 3 : suivre l'activité des surfeurs et l'exposition à leur milieu (Surfrider).
+Ma part : l'interface, le contrat d'API et la mise en ligne.
+L'équipe a travaillé avec des agents de code (voir [CLAUDE.md](CLAUDE.md)).
